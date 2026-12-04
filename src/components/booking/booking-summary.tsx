@@ -1,4 +1,3 @@
-import { CalendarDays, MapPin } from "lucide-react";
 import { CarIllustration } from "@/components/car-illustration";
 import {
   formatDate,
@@ -39,111 +38,88 @@ export function BookingSummary({
   const hasPeriod = quote.days > 0;
 
   return (
-    <aside aria-label="Ihre Buchung" className="card overflow-hidden">
-      <div className="bg-gradient-to-b from-sand-100 to-sand-50 px-6 pt-5 pb-3">
-        <h2 className="text-[0.8125rem] font-semibold tracking-[0.14em] text-muted uppercase">
-          Ihre Buchung
-        </h2>
-        {vehicle ? (
-          <>
-            <CarIllustration
-              body={vehicle.body}
-              color={vehicle.color}
-              className="mx-auto mt-1 w-full max-w-[15rem]"
-            />
-            <p className="font-display text-lg font-bold tracking-tight">
-              {vehicle.name}
-            </p>
-            <p className="text-sm text-subtle">
-              {vehicle.category} · oder ähnlich
-            </p>
-          </>
-        ) : (
-          <p className="mt-3 pb-2 text-[0.9375rem] text-muted">
-            Noch kein Fahrzeug gewählt.
+    <aside aria-label="Ihre Buchung" className="bg-panel p-6">
+      <h2 className="text-lg font-bold">Ihre Buchung</h2>
+
+      {vehicle ? (
+        <div className="mt-3 border-b border-line pb-5">
+          <CarIllustration
+            body={vehicle.body}
+            className="w-full max-w-[17rem]"
+          />
+          <p className="mt-2 font-bold">{vehicle.name}</p>
+          <p className="text-sm text-muted">
+            {vehicle.category} · oder ähnlich
           </p>
-        )}
-      </div>
+        </div>
+      ) : (
+        <p className="mt-3 border-b border-line pb-5 text-[0.9375rem] text-muted">
+          Noch kein Fahrzeug gewählt.
+        </p>
+      )}
 
-      <div className="space-y-5 p-6">
-        <ul className="space-y-3 text-[0.9375rem]">
-          <li className="flex gap-3">
-            <MapPin
-              aria-hidden
-              className="mt-0.5 size-4 shrink-0 text-forest-500"
-            />
-            <span>
-              <span className="block font-semibold">{station.name}</span>
-              <span className="text-sm text-muted">{station.address}</span>
-            </span>
-          </li>
-          <li className="flex gap-3">
-            <CalendarDays
-              aria-hidden
-              className="mt-0.5 size-4 shrink-0 text-forest-500"
-            />
-            {hasPeriod ? (
-              <span>
-                <span className="block">
-                  <span className="font-semibold">{formatDate(fromDate)}</span>,{" "}
-                  {fromTime} Uhr
-                </span>
-                <span className="block">
-                  <span className="font-semibold">{formatDate(toDate)}</span>,{" "}
-                  {toTime} Uhr
-                </span>
-              </span>
-            ) : (
-              <span className="text-muted">Zeitraum noch offen</span>
-            )}
-          </li>
-        </ul>
+      <dl className="space-y-4 py-5 text-[0.9375rem]">
+        <div>
+          <dt className="text-sm text-muted">Station</dt>
+          <dd className="font-semibold">{station.name}</dd>
+          <dd className="text-muted">{station.address}</dd>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <dt className="text-sm text-muted">Abholung</dt>
+            <dd className="font-semibold">
+              {hasPeriod ? formatDate(fromDate) : "offen"}
+            </dd>
+            {hasPeriod && <dd className="text-muted">{fromTime} Uhr</dd>}
+          </div>
+          <div>
+            <dt className="text-sm text-muted">Rückgabe</dt>
+            <dd className="font-semibold">
+              {hasPeriod ? formatDate(toDate) : "offen"}
+            </dd>
+            {hasPeriod && <dd className="text-muted">{toTime} Uhr</dd>}
+          </div>
+        </div>
+      </dl>
 
-        {vehicle && hasPeriod && (
-          <>
-            <dl className="space-y-2.5 border-t border-sand-200 pt-5 text-[0.9375rem]">
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted">
-                  {quote.days} {quote.days === 1 ? "Tag" : "Tage"} ×{" "}
-                  {formatEuro(vehicle.pricePerDay)}
-                </dt>
-                <dd className="font-medium tabular-nums">
-                  {formatEuro(quote.vehicleTotal)}
-                </dd>
+      {vehicle && hasPeriod && (
+        <>
+          <dl className="space-y-2 border-t border-line py-5 text-[0.9375rem]">
+            <div className="flex justify-between gap-4">
+              <dt>
+                {quote.days} {quote.days === 1 ? "Tag" : "Tage"} ×{" "}
+                {formatEuro(vehicle.pricePerDay)}
+              </dt>
+              <dd className="tabular-nums">{formatEuro(quote.vehicleTotal)}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt>Schutz „{protection.name}“</dt>
+              <dd className="tabular-nums">
+                {quote.protectionTotal
+                  ? formatEuro(quote.protectionTotal)
+                  : "inklusive"}
+              </dd>
+            </div>
+            {quote.extraTotals.map(({ extra, total }) => (
+              <div key={extra.id} className="flex justify-between gap-4">
+                <dt>{extra.name}</dt>
+                <dd className="tabular-nums">{formatEuro(total)}</dd>
               </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-muted">Schutz „{protection.name}“</dt>
-                <dd className="font-medium tabular-nums">
-                  {quote.protectionTotal
-                    ? formatEuro(quote.protectionTotal)
-                    : "inklusive"}
-                </dd>
-              </div>
-              {quote.extraTotals.map(({ extra, total }) => (
-                <div key={extra.id} className="flex justify-between gap-4">
-                  <dt className="text-muted">{extra.name}</dt>
-                  <dd className="font-medium tabular-nums">
-                    {formatEuro(total)}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <div className="flex items-end justify-between gap-4 border-t border-sand-200 pt-5">
-              <div>
-                <p className="font-display font-bold tracking-tight">
-                  Gesamtpreis
-                </p>
-                <p className="text-xs text-subtle">
-                  inkl. MwSt. · Zahlung bei Abholung
-                </p>
-              </div>
-              <p className="font-display text-3xl font-extrabold tracking-tight tabular-nums">
-                {formatEuro(quote.total)}
+            ))}
+          </dl>
+          <div className="flex items-end justify-between gap-4 border-t-2 border-ink pt-4">
+            <div>
+              <p className="font-bold">Gesamtpreis</p>
+              <p className="text-sm text-muted">
+                inkl. MwSt., Zahlung bei Abholung
               </p>
             </div>
-          </>
-        )}
-      </div>
+            <p className="figure text-4xl leading-none">
+              {formatEuro(quote.total)}
+            </p>
+          </div>
+        </>
+      )}
     </aside>
   );
 }

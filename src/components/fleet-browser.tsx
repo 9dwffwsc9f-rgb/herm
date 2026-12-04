@@ -12,31 +12,6 @@ const sortLabels: Record<Sort, string> = {
   sitze: "Meiste Sitzplätze",
 };
 
-function Chip({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={`h-10 cursor-pointer rounded-full border px-4 text-sm font-semibold whitespace-nowrap transition ${
-        active
-          ? "border-forest-800 bg-forest-800 text-white"
-          : "border-sand-200 bg-white text-muted hover:border-sand-300 hover:text-ink"
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
-
 export function FleetBrowser() {
   const [category, setCategory] = useState<Category | "Alle">("Alle");
   const [automaticOnly, setAutomaticOnly] = useState(false);
@@ -62,69 +37,86 @@ export function FleetBrowser() {
 
   return (
     <div>
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div
-          role="group"
-          aria-label="Fahrzeugklasse"
-          className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
-        >
-          {(["Alle", ...categories] as const).map((item) => (
-            <Chip
+      {/* Fahrzeugklassen als Reiter */}
+      <div
+        role="group"
+        aria-label="Fahrzeugklasse"
+        className="-mx-5 flex gap-6 overflow-x-auto border-b border-line px-5 sm:mx-0 sm:px-0"
+      >
+        {(["Alle", ...categories] as const).map((item) => {
+          const active = category === item;
+          return (
+            <button
               key={item}
-              active={category === item}
+              type="button"
+              aria-pressed={active}
               onClick={() => setCategory(item)}
+              className={`-mb-px cursor-pointer border-b-2 pt-1 pb-3 text-[0.9375rem] font-semibold whitespace-nowrap ${
+                active
+                  ? "border-ink text-ink"
+                  : "border-transparent text-muted hover:text-ink"
+              }`}
             >
               {item}
-            </Chip>
-          ))}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Chip
-            active={automaticOnly}
-            onClick={() => setAutomaticOnly((value) => !value)}
-          >
-            Automatik
-          </Chip>
-          <Chip
-            active={electricOnly}
-            onClick={() => setElectricOnly((value) => !value)}
-          >
-            Elektro
-          </Chip>
-          <select
-            aria-label="Sortierung"
-            className="field h-10 w-auto rounded-full text-sm font-semibold"
-            value={sort}
-            onChange={(event) => setSort(event.target.value as Sort)}
-          >
-            {Object.entries(sortLabels).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
+            </button>
+          );
+        })}
       </div>
 
-      <p aria-live="polite" className="mt-8 text-sm text-muted">
-        {vehicles.length} {vehicles.length === 1 ? "Fahrzeug" : "Fahrzeuge"}
-      </p>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[0.9375rem]">
+          <label className="flex cursor-pointer items-center gap-2">
+            <input
+              type="checkbox"
+              className="size-4 accent-brand"
+              checked={automaticOnly}
+              onChange={(event) => setAutomaticOnly(event.target.checked)}
+            />
+            Nur Automatik
+          </label>
+          <label className="flex cursor-pointer items-center gap-2">
+            <input
+              type="checkbox"
+              className="size-4 accent-brand"
+              checked={electricOnly}
+              onChange={(event) => setElectricOnly(event.target.checked)}
+            />
+            Nur Elektro
+          </label>
+          <span aria-live="polite" className="text-muted">
+            {vehicles.length} {vehicles.length === 1 ? "Fahrzeug" : "Fahrzeuge"}
+          </span>
+        </div>
+        <select
+          aria-label="Sortierung"
+          className="field h-10 w-auto text-sm"
+          value={sort}
+          onChange={(event) => setSort(event.target.value as Sort)}
+        >
+          {Object.entries(sortLabels).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </div>
 
       {vehicles.length > 0 ? (
-        <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {vehicles.map((vehicle) => (
             <VehicleCard key={vehicle.id} vehicle={vehicle} />
           ))}
         </div>
       ) : (
-        <div className="card mt-4 px-8 py-16 text-center">
-          <h2 className="font-display text-xl font-bold">
-            Kein Fahrzeug passt zu dieser Auswahl
+        <div className="mt-8 bg-panel px-8 py-14">
+          <h2 className="text-xl font-bold">
+            In dieser Auswahl haben wir kein Fahrzeug.
           </h2>
-          <p className="mt-2 text-muted">
-            Mit weniger Filtern finden Sie sicher etwas Passendes.
-          </p>
-          <button type="button" onClick={reset} className="btn btn-ghost mt-6">
+          <button
+            type="button"
+            onClick={reset}
+            className="btn btn-outline mt-5"
+          >
             Filter zurücksetzen
           </button>
         </div>

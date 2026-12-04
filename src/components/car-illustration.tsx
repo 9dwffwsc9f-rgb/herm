@@ -165,31 +165,28 @@ const shapes: Record<BodyType, Shape> = {
   },
 };
 
-/** Helle Lacke bekommen dunkle Fugen, dunkle Lacke helle. */
-function isLight(hex: string) {
-  const value = hex.replace("#", "");
-  const r = parseInt(value.slice(0, 2), 16);
-  const g = parseInt(value.slice(2, 4), 16);
-  const b = parseInt(value.slice(4, 6), 16);
-  return (r * 299 + g * 587 + b * 114) / 1000 > 150;
-}
+type Variant = "solid" | "line";
 
+/**
+ * Seitenansicht je Karosserieform.
+ * "solid": silbernes Fahrzeug für Karten und Listen.
+ * "line": reine Strichzeichnung in der aktuellen Textfarbe.
+ */
 export function CarIllustration({
   body,
-  color,
+  variant = "solid",
   className,
   title,
 }: {
   body: BodyType;
-  color: string;
+  variant?: Variant;
   className?: string;
   title?: string;
 }) {
   const id = useId();
   const shape = shapes[body];
   const arch = shape.wheelR + 6;
-  const light = isLight(color);
-  const seam = light ? "rgb(11 31 24 / 0.22)" : "rgb(255 255 255 / 0.2)";
+  const wheels = [shape.rearWheel, shape.frontWheel];
 
   const bodyPath = [
     shape.outline,
@@ -200,56 +197,113 @@ export function CarIllustration({
     "Z",
   ].join(" ");
 
+  const svgProps = {
+    viewBox: "0 0 520 200",
+    className,
+    role: title ? "img" : undefined,
+    "aria-label": title,
+    "aria-hidden": title ? undefined : true,
+  } as const;
+
+  if (variant === "line") {
+    return (
+      <svg
+        {...svgProps}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      >
+        <g vectorEffect="non-scaling-stroke">
+          <path d={bodyPath} vectorEffect="non-scaling-stroke" />
+          {[
+            ...shape.glass,
+            ...shape.seams,
+            shape.headlight,
+            shape.taillight,
+          ].map((d) => (
+            <path key={d} d={d} vectorEffect="non-scaling-stroke" />
+          ))}
+          {wheels.map((x) => (
+            <g key={x}>
+              <circle
+                cx={x}
+                cy={shape.wheelY}
+                r={shape.wheelR}
+                vectorEffect="non-scaling-stroke"
+              />
+              <circle
+                cx={x}
+                cy={shape.wheelY}
+                r={shape.wheelR * 0.62}
+                vectorEffect="non-scaling-stroke"
+              />
+              <circle
+                cx={x}
+                cy={shape.wheelY}
+                r={shape.wheelR * 0.14}
+                vectorEffect="non-scaling-stroke"
+              />
+            </g>
+          ))}
+          <path
+            d={`M 0 ${shape.wheelY + shape.wheelR} H 520`}
+            vectorEffect="non-scaling-stroke"
+          />
+        </g>
+      </svg>
+    );
+  }
+
+  const seam = "rgb(17 17 17 / 0.3)";
+
   return (
-    <svg
-      viewBox="0 0 520 200"
-      className={className}
-      role={title ? "img" : undefined}
-      aria-label={title}
-      aria-hidden={title ? undefined : true}
-    >
+    <svg {...svgProps}>
       <defs>
         <clipPath id={`${id}-body`}>
           <path d={bodyPath} />
         </clipPath>
-        <linearGradient id={`${id}-glass`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#1d3a31" />
-          <stop offset="1" stopColor="#0a1c16" />
+        <linearGradient id={`${id}-paint`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f6f7f8" />
+          <stop offset="0.55" stopColor="#dfe2e5" />
+          <stop offset="1" stopColor="#b9bec3" />
         </linearGradient>
+        <linearGradient id={`${id}-glass`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4a5057" />
+          <stop offset="1" stopColor="#1c1f23" />
+        </linearGradient>
+        <filter id={`${id}-blur`} x="-20%" y="-200%" width="140%" height="500%">
+          <feGaussianBlur stdDeviation="5" />
+        </filter>
       </defs>
 
       {/* Schatten am Boden */}
       <ellipse
         cx={(shape.rearX + shape.frontX) / 2}
-        cy={shape.wheelY + shape.wheelR + 2}
-        rx={(shape.frontX - shape.rearX) / 2 + 6}
-        ry="7"
-        fill="rgb(6 21 15 / 0.16)"
+        cy={shape.wheelY + shape.wheelR}
+        rx={(shape.frontX - shape.rearX) / 2 - 6}
+        ry="5"
+        fill="rgb(17 17 17 / 0.35)"
+        filter={`url(#${id}-blur)`}
       />
 
       {/* Karosserie */}
-      <path d={bodyPath} fill={color} />
+      <path d={bodyPath} fill={`url(#${id}-paint)`} />
       <g clipPath={`url(#${id}-body)`}>
         <rect
           x="0"
-          y={shape.sillY - 26}
-          width="520"
-          height="40"
-          fill="rgb(6 21 15 / 0.14)"
-        />
-        <rect
-          x="0"
-          y={shape.sillY - 8}
+          y={shape.sillY - 9}
           width="520"
           height="12"
-          fill="rgb(6 21 15 / 0.35)"
+          fill="#2b2e31"
         />
       </g>
       <path
         d={bodyPath}
         fill="none"
-        stroke={light ? "rgb(11 31 24 / 0.2)" : "rgb(255 255 255 / 0.08)"}
-        strokeWidth="1.5"
+        stroke="rgb(17 17 17 / 0.55)"
+        strokeWidth="1.25"
       />
 
       {/* Fenster */}
@@ -257,79 +311,75 @@ export function CarIllustration({
         <path key={d} d={d} fill={`url(#${id}-glass)`} />
       ))}
 
-      {/* Fugen, Griffe, Leuchten */}
+      {/* Fugen, Griffe, Spiegel, Leuchten */}
       {shape.seams.map((d) => (
-        <path
-          key={d}
-          d={d}
-          stroke={seam}
-          strokeWidth="1.5"
-          fill="none"
-          strokeLinecap="round"
-        />
+        <path key={d} d={d} stroke={seam} strokeWidth="1" fill="none" />
       ))}
       {shape.handles.map(([x, y]) => (
         <rect
           key={`${x}-${y}`}
           x={x}
           y={y}
-          width="18"
-          height="4"
-          rx="2"
+          width="16"
+          height="3"
+          rx="1.5"
           fill={seam}
         />
       ))}
       <rect
         x={shape.mirror[0]}
         y={shape.mirror[1]}
-        width="16"
-        height="10"
-        rx="4"
-        fill={color}
-        stroke="rgb(11 31 24 / 0.35)"
-        strokeWidth="1.5"
+        width="15"
+        height="9"
+        rx="3"
+        fill="#2b2e31"
       />
       <path
         d={shape.headlight}
-        fill="#fff7d6"
-        stroke="rgb(11 31 24 / 0.25)"
+        fill="#fff"
+        stroke="rgb(17 17 17 / 0.5)"
         strokeWidth="1"
       />
-      <path d={shape.taillight} fill="#e5484d" />
+      <path d={shape.taillight} fill="#a3241c" />
 
       {/* Räder */}
-      {[shape.rearWheel, shape.frontWheel].map((x) => (
+      {wheels.map((x) => (
         <g key={x}>
-          <circle cx={x} cy={shape.wheelY} r={shape.wheelR} fill="#101816" />
+          <circle cx={x} cy={shape.wheelY} r={shape.wheelR} fill="#151515" />
           <circle
             cx={x}
             cy={shape.wheelY}
-            r={shape.wheelR * 0.62}
-            fill="#c9d1cd"
+            r={shape.wheelR * 0.66}
+            fill="#c9cdd1"
           />
           <circle
             cx={x}
             cy={shape.wheelY}
-            r={shape.wheelR * 0.5}
-            fill="#8b9792"
+            r={shape.wheelR * 0.56}
+            fill="#3a3d40"
           />
-          {[0, 72, 144, 216, 288].map((angle) => (
+          {[0, 36, 72, 108, 144].map((angle) => (
             <rect
               key={angle}
-              x={x - 2.5}
-              y={shape.wheelY - shape.wheelR * 0.58}
-              width="5"
-              height={shape.wheelR * 0.58}
-              rx="2"
-              fill="#dfe5e2"
+              x={x - shape.wheelR * 0.6}
+              y={shape.wheelY - 1.6}
+              width={shape.wheelR * 1.2}
+              height="3.2"
+              fill="#c9cdd1"
               transform={`rotate(${angle} ${x} ${shape.wheelY})`}
             />
           ))}
           <circle
             cx={x}
             cy={shape.wheelY}
-            r={shape.wheelR * 0.16}
-            fill="#dfe5e2"
+            r={shape.wheelR * 0.17}
+            fill="#c9cdd1"
+          />
+          <circle
+            cx={x}
+            cy={shape.wheelY}
+            r={shape.wheelR * 0.07}
+            fill="#3a3d40"
           />
         </g>
       ))}

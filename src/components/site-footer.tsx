@@ -7,8 +7,9 @@ const columns = [
     title: "Mieten",
     links: [
       { href: "/buchen", label: "Fahrzeug buchen" },
-      { href: "/flotte", label: "Unsere Flotte" },
-      { href: "/info#voraussetzungen", label: "Mietvoraussetzungen" },
+      { href: "/flotte", label: "Alle Fahrzeuge" },
+      { href: "/info#voraussetzungen", label: "Was Sie mitbringen" },
+      { href: "/info#konditionen", label: "Konditionen" },
     ],
   },
   {
@@ -19,37 +20,25 @@ const columns = [
       { href: "/info#kontakt", label: "Kontakt" },
     ],
   },
-  {
-    title: "Rechtliches",
-    links: [
-      { href: "/impressum", label: "Impressum" },
-      { href: "/datenschutz", label: "Datenschutz" },
-    ],
-  },
 ];
 
 export function SiteFooter() {
   return (
-    <footer className="bg-forest-950 text-white">
-      <div className="container-page grid gap-12 py-16 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+    <footer className="bg-ink text-white">
+      <div className="container-page grid gap-12 py-14 md:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
         <div>
-          <Logo />
-          <p className="mt-4 max-w-xs text-[0.9375rem] leading-relaxed text-white/60">
-            Autovermietung ohne Umwege. Faire Preise, gepflegte Fahrzeuge,
-            persönlicher Service.
-          </p>
+          <Logo className="text-[2rem]" />
+          <p className="mt-4 text-[0.9375rem] text-white/60">Autovermietung</p>
         </div>
         {columns.map((column) => (
           <nav key={column.title} aria-label={column.title}>
-            <h2 className="text-[0.8125rem] font-semibold tracking-[0.14em] text-white/50 uppercase">
-              {column.title}
-            </h2>
-            <ul className="mt-4 space-y-3">
+            <h2 className="text-[0.9375rem] font-semibold">{column.title}</h2>
+            <ul className="mt-4 space-y-2.5">
               {column.links.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-[0.9375rem] text-white/80 transition hover:text-mint-300"
+                    className="text-[0.9375rem] text-white/70 hover:text-white hover:underline"
                   >
                     {link.label}
                   </Link>
@@ -58,14 +47,34 @@ export function SiteFooter() {
             </ul>
           </nav>
         ))}
+        <div>
+          <h2 className="text-[0.9375rem] font-semibold">Stationen</h2>
+          <ul className="mt-4 space-y-2.5 text-[0.9375rem] text-white/70">
+            {stations.map((station) => (
+              <li key={station.id}>
+                {station.name.replace("Herm ", "")}
+                <span className="text-white/45"> · {station.hours}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-      <div className="border-t border-white/10">
-        <div className="container-page flex flex-col gap-2 py-6 text-sm text-white/50 sm:flex-row sm:items-center sm:justify-between">
+      <div className="border-t border-white/15">
+        <div className="container-page flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-5 text-sm text-white/60">
           <p>© Herm Autovermietung</p>
-          <p>
-            {stations
-              .map((station) => station.name.replace("Herm ", ""))
-              .join(" · ")}
+          <p className="flex gap-6">
+            <Link
+              href="/impressum"
+              className="hover:text-white hover:underline"
+            >
+              Impressum
+            </Link>
+            <Link
+              href="/datenschutz"
+              className="hover:text-white hover:underline"
+            >
+              Datenschutz
+            </Link>
           </p>
         </div>
       </div>

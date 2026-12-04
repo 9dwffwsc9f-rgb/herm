@@ -1,25 +1,10 @@
-export function PageHeader({
-  eyebrow,
-  title,
-  text,
-}: {
-  eyebrow: string;
-  title: string;
-  text?: string;
-}) {
+export function PageHeader({ title, text }: { title: string; text?: string }) {
   return (
-    <section className="relative overflow-hidden bg-forest-950 text-white">
-      <div aria-hidden className="hero-glow absolute inset-0 opacity-70" />
-      <div aria-hidden className="grid-lines absolute inset-0" />
-      <div className="container-page animate-rise relative py-14 sm:py-20">
-        <p className="text-[0.8125rem] font-semibold tracking-[0.14em] text-mint-300 uppercase">
-          {eyebrow}
-        </p>
-        <h1 className="h-display mt-3 max-w-3xl text-4xl sm:text-6xl">
-          {title}
-        </h1>
+    <section className="border-b border-line">
+      <div className="container-page pt-12 pb-10 sm:pt-16 sm:pb-12">
+        <h1 className="display max-w-4xl text-5xl sm:text-7xl">{title}</h1>
         {text && (
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/70">
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
             {text}
           </p>
         )}

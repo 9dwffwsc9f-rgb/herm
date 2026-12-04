@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
-import { ArrowRight } from "lucide-react";
 import {
   rentalDays,
   shiftDateValue,
@@ -57,12 +56,12 @@ export function SearchWidget() {
     <form
       onSubmit={submit}
       aria-label="Mietwagen suchen"
-      className="rounded-[1.75rem] bg-white p-5 text-ink shadow-float ring-1 ring-forest-950/5 sm:p-6"
+      className="rounded-[4px] bg-white p-4 text-ink sm:p-5"
     >
-      <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr_1fr_auto] lg:items-end">
+      <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr_1fr_auto] lg:items-end">
         <div>
           <label htmlFor="search-station" className="field-label">
-            Abholung &amp; Rückgabe
+            Station
           </label>
           <select
             id="search-station"
@@ -79,8 +78,8 @@ export function SearchWidget() {
         </div>
 
         <fieldset>
-          <legend className="field-label">Abholdatum</legend>
-          <div className="grid grid-cols-[1fr_6.5rem] gap-2">
+          <legend className="field-label">Abholung</legend>
+          <div className="grid grid-cols-[1fr_6.25rem] gap-2">
             <input
               type="date"
               aria-label="Abholdatum"
@@ -107,8 +106,8 @@ export function SearchWidget() {
         </fieldset>
 
         <fieldset>
-          <legend className="field-label">Rückgabedatum</legend>
-          <div className="grid grid-cols-[1fr_6.5rem] gap-2">
+          <legend className="field-label">Rückgabe</legend>
+          <div className="grid grid-cols-[1fr_6.25rem] gap-2">
             <input
               type="date"
               aria-label="Rückgabedatum"
@@ -134,8 +133,8 @@ export function SearchWidget() {
           </div>
         </fieldset>
 
-        <button type="submit" className="btn btn-primary w-full lg:w-auto">
-          Fahrzeuge zeigen <ArrowRight aria-hidden className="size-4" />
+        <button type="submit" className="btn btn-dark w-full lg:w-auto">
+          Fahrzeuge anzeigen
         </button>
       </div>
       {error && (

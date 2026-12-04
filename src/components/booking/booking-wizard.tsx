@@ -3,16 +3,9 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  CircleCheckBig,
-  Info,
-  Pencil,
-} from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 import { CarIllustration } from "@/components/car-illustration";
-import { VehicleSpecs } from "@/components/vehicle-card";
+import { vehicleFacts } from "@/components/vehicle-card";
 import {
   addDays,
   createBookingNumber,
@@ -191,53 +184,52 @@ export function BookingWizard() {
   /* ---------- Bestätigung ---------- */
   if (bookingNumber) {
     return (
-      <div ref={top} className="container-page scroll-mt-24 py-12 sm:py-16">
-        <div className="mx-auto grid max-w-4xl gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
-          <div className="card animate-rise p-8 sm:p-10">
-            <span className="grid size-14 place-items-center rounded-2xl bg-mint-100 text-forest-600">
-              <CircleCheckBig aria-hidden className="size-7" />
-            </span>
-            <h1 className="h-display mt-6 text-3xl sm:text-4xl">
-              Vielen Dank, {driver.firstName}!
+      <div ref={top} className="container-page scroll-mt-20 py-12 sm:py-16">
+        <div className="grid gap-10 lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-14">
+          <div>
+            <p className="font-semibold text-brand">Reservierung eingegangen</p>
+            <h1 className="display mt-3 text-5xl sm:text-7xl">
+              Danke, {driver.firstName}.
             </h1>
-            <p className="mt-3 text-lg leading-relaxed text-muted">
-              Ihre Reservierung ist eingegangen. Die Bestätigung senden wir an{" "}
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted">
+              Die Bestätigung schicken wir an{" "}
               <span className="font-semibold text-ink">{driver.email}</span>.
             </p>
-            <dl className="mt-8 rounded-2xl bg-sand-50 p-5 ring-1 ring-sand-200">
-              <dt className="text-sm text-muted">Buchungsnummer</dt>
-              <dd className="font-display text-2xl font-extrabold tracking-tight">
-                {bookingNumber}
-              </dd>
+
+            <dl className="mt-10 border-y-2 border-ink py-5">
+              <dt className="text-sm font-semibold text-muted">
+                Buchungsnummer
+              </dt>
+              <dd className="figure mt-1 text-4xl">{bookingNumber}</dd>
             </dl>
-            <h2 className="mt-8 font-display text-lg font-bold tracking-tight">
-              So geht es weiter
-            </h2>
-            <ol className="mt-3 space-y-2.5 text-muted">
+
+            <h2 className="mt-10 text-xl font-bold">So geht es weiter</h2>
+            <ol className="mt-4 max-w-xl border-t border-line">
               {[
                 `Kommen Sie am ${formatDate(fromDate)} um ${fromTime} Uhr zur Station ${station.name}.`,
                 "Bringen Sie Führerschein, Ausweis und eine Karte für die Kaution mit.",
-                "Sie zahlen bei der Abholung – dann gehört der Schlüssel Ihnen.",
+                "Sie bezahlen bei der Abholung und bekommen den Schlüssel.",
               ].map((text, index) => (
-                <li key={text} className="flex gap-3">
-                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-forest-900 text-xs font-bold text-mint-300">
+                <li key={text} className="flex gap-4 border-b border-line py-4">
+                  <span className="figure w-4 text-xl text-brand">
                     {index + 1}
                   </span>
                   {text}
                 </li>
               ))}
             </ol>
-            <p className="mt-8 flex gap-3 rounded-2xl bg-mint-50 p-4 text-sm leading-relaxed text-forest-700 ring-1 ring-mint-200">
-              <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-              Dies ist eine Demo des Buchungsablaufs. Es wurde keine echte
-              Buchung ausgelöst, keine E-Mail versendet und nichts gespeichert.
+
+            <p className="mt-8 max-w-xl border-l-2 border-ink pl-4 text-sm leading-relaxed text-muted">
+              Hinweis: Das ist eine Demo des Buchungsablaufs. Es wurde keine
+              echte Buchung ausgelöst, keine E-Mail verschickt und nichts
+              gespeichert.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/" className="btn btn-primary">
                 Zur Startseite
               </Link>
-              <Link href="/flotte" className="btn btn-ghost">
-                Flotte ansehen
+              <Link href="/flotte" className="btn btn-outline">
+                Alle Fahrzeuge
               </Link>
             </div>
           </div>
@@ -247,82 +239,56 @@ export function BookingWizard() {
     );
   }
 
+  const optionClass =
+    "relative flex cursor-pointer rounded-[3px] border border-[#bdbdb7] bg-white p-5 hover:border-ink has-checked:border-ink has-checked:shadow-[0_0_0_1px_var(--color-ink)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink";
+  const markClass =
+    "grid size-5 shrink-0 place-items-center border border-[#9a9a94] text-transparent peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white";
+
   /* ---------- Schritte ---------- */
   return (
-    <div ref={top} className="container-page scroll-mt-24 py-8 sm:py-12">
+    <div ref={top} className="scroll-mt-16">
       {/* Fortschritt */}
-      <nav aria-label="Buchungsschritte">
-        <p className="text-sm font-semibold text-muted sm:hidden">
-          Schritt {step + 1} von {stepLabels.length} ·{" "}
-          <span className="text-ink">{stepLabels[step]}</span>
-        </p>
-        <div
-          aria-hidden
-          className="mt-2 h-1.5 overflow-hidden rounded-full bg-sand-200 sm:hidden"
-        >
-          <div
-            className="h-full rounded-full bg-forest-600 transition-all duration-300"
-            style={{ width: `${((step + 1) / stepLabels.length) * 100}%` }}
-          />
-        </div>
-        <ol className="hidden items-center gap-3 sm:flex">
+      <nav aria-label="Buchungsschritte" className="border-b border-line">
+        <ol className="container-page flex gap-6 overflow-x-auto sm:gap-9">
           {stepLabels.map((label, index) => {
-            const done = index < step;
             const current = index === step;
             const reachable = index <= maxStep && !current;
             return (
-              <li
-                key={label}
-                className="flex flex-1 items-center gap-3 last:flex-none"
-              >
+              <li key={label} className={current ? "" : "max-sm:hidden"}>
                 <button
                   type="button"
                   disabled={!reachable}
                   aria-current={current ? "step" : undefined}
                   onClick={() => goTo(index)}
-                  className={`flex items-center gap-2.5 rounded-full py-1 pr-3 pl-1 text-sm font-semibold whitespace-nowrap transition ${
-                    reachable ? "cursor-pointer hover:bg-sand-100" : ""
-                  } ${current ? "text-ink" : done ? "text-forest-600" : "text-subtle"}`}
+                  className={`-mb-px flex items-baseline gap-2 border-b-2 py-4 text-[0.9375rem] whitespace-nowrap ${
+                    current
+                      ? "border-ink font-bold text-ink"
+                      : reachable
+                        ? "cursor-pointer border-transparent font-medium text-ink hover:border-ink/40"
+                        : "border-transparent font-medium text-faint"
+                  }`}
                 >
-                  <span
-                    className={`grid size-8 place-items-center rounded-full text-[0.8125rem] font-bold ${
-                      current
-                        ? "bg-forest-800 text-white"
-                        : done
-                          ? "bg-mint-100 text-forest-600"
-                          : "bg-sand-100 text-subtle ring-1 ring-sand-200"
-                    }`}
-                  >
-                    {done ? (
-                      <Check aria-hidden className="size-4" strokeWidth={3} />
-                    ) : (
-                      index + 1
-                    )}
-                  </span>
+                  <span className="figure">{index + 1}</span>
                   {label}
                 </button>
-                {index < stepLabels.length - 1 && (
-                  <span
-                    aria-hidden
-                    className={`h-px flex-1 ${done ? "bg-forest-500" : "bg-sand-200"}`}
-                  />
-                )}
               </li>
             );
           })}
+          <li className="ml-auto self-center text-sm text-muted sm:hidden">
+            Schritt {step + 1} von {stepLabels.length}
+          </li>
         </ol>
       </nav>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
+      <div className="container-page grid gap-10 py-10 sm:py-14 lg:grid-cols-[1fr_22rem] lg:items-start lg:gap-14">
         <form onSubmit={submitStep} className="min-w-0">
           {/* Schritt 1: Zeitraum */}
           {step === 0 && (
-            <section className="card animate-rise p-6 sm:p-8">
-              <h1 className="h-display text-3xl">Wann und wo geht es los?</h1>
-              <p className="mt-2 text-muted">
-                Abholung und Rückgabe erfolgen an derselben Station.
-              </p>
-              <div className="mt-8 grid gap-5 sm:grid-cols-2">
+            <section>
+              <h1 className="display text-4xl sm:text-6xl">
+                Wann brauchen Sie das Auto?
+              </h1>
+              <div className="mt-8 grid max-w-2xl gap-5 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <label htmlFor="station" className="field-label">
                     Station
@@ -339,13 +305,14 @@ export function BookingWizard() {
                       </option>
                     ))}
                   </select>
-                  <p className="mt-2 text-sm text-subtle">
-                    Geöffnet: {station.hours}
+                  <p className="mt-2 text-sm text-muted">
+                    Geöffnet {station.hours}. Abholung und Rückgabe an derselben
+                    Station.
                   </p>
                 </div>
                 <fieldset>
                   <legend className="field-label">Abholung</legend>
-                  <div className="grid grid-cols-[1fr_6.5rem] gap-2">
+                  <div className="grid grid-cols-[1fr_6.25rem] gap-2">
                     <input
                       type="date"
                       aria-label="Abholdatum"
@@ -372,7 +339,7 @@ export function BookingWizard() {
                 </fieldset>
                 <fieldset>
                   <legend className="field-label">Rückgabe</legend>
-                  <div className="grid grid-cols-[1fr_6.5rem] gap-2">
+                  <div className="grid grid-cols-[1fr_6.25rem] gap-2">
                     <input
                       type="date"
                       aria-label="Rückgabedatum"
@@ -399,8 +366,11 @@ export function BookingWizard() {
                 </fieldset>
               </div>
               {days > 0 && (
-                <p className="mt-6 inline-flex rounded-full bg-mint-100 px-4 py-2 text-sm font-semibold text-forest-700">
-                  Mietdauer: {days} {days === 1 ? "Tag" : "Tage"}
+                <p className="mt-6 text-[0.9375rem]">
+                  Mietdauer:{" "}
+                  <span className="font-bold">
+                    {days} {days === 1 ? "Tag" : "Tage"}
+                  </span>
                 </p>
               )}
             </section>
@@ -408,15 +378,13 @@ export function BookingWizard() {
 
           {/* Schritt 2: Fahrzeug */}
           {step === 1 && (
-            <section className="animate-rise">
-              <h1 className="h-display text-3xl">
-                Welches Fahrzeug darf es sein?
-              </h1>
-              <p className="mt-2 text-muted">
-                {fleet.length} Fahrzeuge verfügbar · {formatDate(fromDate)} bis{" "}
-                {formatDate(toDate)}
+            <section>
+              <h1 className="display text-4xl sm:text-6xl">Fahrzeug wählen</h1>
+              <p className="mt-3 text-muted">
+                {fleet.length} Fahrzeuge frei vom {formatDate(fromDate)} bis{" "}
+                {formatDate(toDate)}.
               </p>
-              <ul className="mt-6 space-y-4">
+              <ul className="mt-8 border-t border-ink">
                 {[...fleet]
                   .sort((a, b) => a.pricePerDay - b.pricePerDay)
                   .map((item) => {
@@ -424,45 +392,39 @@ export function BookingWizard() {
                     return (
                       <li
                         key={item.id}
-                        className={`card grid items-center gap-x-6 gap-y-4 p-5 transition sm:grid-cols-[11rem_1fr_auto] sm:p-6 ${
-                          selected
-                            ? "border-forest-600 ring-2 ring-forest-600"
-                            : "hover:border-sand-300"
+                        className={`grid items-center gap-x-6 gap-y-3 border-b border-line py-5 sm:grid-cols-[12rem_1fr_auto] ${
+                          selected ? "bg-brand-tint sm:-mx-4 sm:px-4" : ""
                         }`}
                       >
                         <CarIllustration
                           body={item.body}
-                          color={item.color}
-                          className="mx-auto w-full max-w-[13rem]"
+                          className="w-full max-w-[13rem]"
                         />
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold tracking-wider text-subtle uppercase">
-                            {item.category}
-                          </p>
-                          <h2 className="font-display text-xl font-bold tracking-tight">
+                          <h2 className="text-lg font-bold">
                             {item.name}{" "}
-                            <span className="text-sm font-normal text-subtle">
+                            <span className="text-sm font-normal text-muted">
                               oder ähnlich
                             </span>
                           </h2>
-                          <div className="mt-3 max-w-xs">
-                            <VehicleSpecs vehicle={item} />
-                          </div>
+                          <p className="mt-1 text-sm text-muted">
+                            {item.category} · {vehicleFacts(item)}
+                          </p>
                         </div>
-                        <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
+                        <div className="flex items-center justify-between gap-5 sm:justify-end">
                           <p className="leading-tight sm:text-right">
-                            <span className="font-display text-2xl font-extrabold tracking-tight">
+                            <span className="figure text-2xl">
                               {formatEuro(item.pricePerDay)}
                             </span>
                             <span className="text-sm text-muted"> / Tag</span>
-                            <span className="block text-sm text-subtle">
+                            <span className="block text-sm text-muted">
                               gesamt {formatEuro(item.pricePerDay * days)}
                             </span>
                           </p>
                           <button
                             type="button"
                             onClick={() => selectVehicle(item.id)}
-                            className={`btn h-11 px-5 ${selected ? "btn-primary" : "btn-ghost"}`}
+                            className={`btn h-11 w-32 px-0 ${selected ? "btn-primary" : "btn-outline"}`}
                           >
                             {selected ? (
                               <>
@@ -485,77 +447,72 @@ export function BookingWizard() {
             </section>
           )}
 
-          {/* Schritt 3: Extras */}
+          {/* Schritt 3: Schutz und Extras */}
           {step === 2 && (
-            <section className="animate-rise space-y-6">
-              <div className="card p-6 sm:p-8">
-                <h1 className="h-display text-3xl">
-                  Wie möchten Sie abgesichert sein?
-                </h1>
-                <p className="mt-2 text-muted">
-                  Der Basisschutz ist immer dabei. Mit einem Paket senken Sie
-                  die Selbstbeteiligung.
-                </p>
-                <fieldset className="mt-6 grid gap-4 md:grid-cols-3">
-                  <legend className="sr-only">Schutzpaket</legend>
-                  {protections.map((item) => (
-                    <label
-                      key={item.id}
-                      className="relative flex cursor-pointer flex-col rounded-2xl border border-sand-200 bg-white p-5 transition hover:border-sand-300 has-checked:border-forest-600 has-checked:bg-mint-50 has-checked:ring-2 has-checked:ring-forest-600 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-mint-500"
+            <section>
+              <h1 className="display text-4xl sm:text-6xl">
+                Schutz und Extras
+              </h1>
+              <p className="mt-3 max-w-xl text-muted">
+                Vollkasko ist immer dabei. Mit einem Paket senken Sie die
+                Selbstbeteiligung.
+              </p>
+              <fieldset className="mt-8 grid gap-3 md:grid-cols-3">
+                <legend className="mb-3 text-lg font-bold">Schutzpaket</legend>
+                {protections.map((item) => (
+                  <label key={item.id} className={`${optionClass} flex-col`}>
+                    <input
+                      type="radio"
+                      name="schutz"
+                      className="peer sr-only"
+                      checked={protectionId === item.id}
+                      onChange={() => setProtectionId(item.id)}
+                    />
+                    <span
+                      className={`${markClass} absolute top-5 right-5 rounded-full`}
                     >
-                      <input
-                        type="radio"
-                        name="schutz"
-                        className="peer sr-only"
-                        checked={protectionId === item.id}
-                        onChange={() => setProtectionId(item.id)}
-                      />
-                      <span className="absolute top-4 right-4 grid size-5 place-items-center rounded-full border border-sand-300 text-white peer-checked:border-forest-600 peer-checked:bg-forest-600">
-                        <Check aria-hidden className="size-3" strokeWidth={4} />
-                      </span>
-                      <span className="font-display text-lg font-bold tracking-tight">
-                        {item.name}
-                      </span>
-                      <span className="mt-1 text-sm font-semibold text-forest-600">
-                        {item.deductible}
-                      </span>
-                      <ul className="mt-4 space-y-1.5 text-sm text-muted">
-                        {item.points.map((point) => (
-                          <li key={point} className="flex gap-2">
-                            <Check
-                              aria-hidden
-                              className="mt-0.5 size-4 shrink-0 text-forest-500"
-                            />
-                            {point}
-                          </li>
-                        ))}
-                      </ul>
-                      <span className="mt-auto block pt-5 font-display font-bold">
-                        {item.pricePerDay
-                          ? `+ ${formatEuro(item.pricePerDay)} / Tag`
-                          : "Inklusive"}
-                      </span>
-                    </label>
-                  ))}
-                </fieldset>
-              </div>
+                      <Check aria-hidden className="size-3" strokeWidth={4} />
+                    </span>
+                    <span className="pr-8 text-lg font-bold">{item.name}</span>
+                    <span className="mt-1 text-sm font-semibold">
+                      {item.deductible}
+                    </span>
+                    <ul className="mt-3 space-y-1 text-sm text-muted">
+                      {item.points.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                    <span className="mt-auto block pt-5">
+                      {item.pricePerDay ? (
+                        <>
+                          <span className="figure text-2xl">
+                            + {formatEuro(item.pricePerDay)}
+                          </span>
+                          <span className="text-sm text-muted"> / Tag</span>
+                        </>
+                      ) : (
+                        <span className="figure text-2xl">Inklusive</span>
+                      )}
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
 
-              <div className="card p-6 sm:p-8">
-                <h2 className="h-display text-2xl">Extras</h2>
-                <p className="mt-2 text-muted">
-                  Optional – buchen Sie nur, was Sie wirklich brauchen.
-                </p>
-                <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+              <fieldset className="mt-10">
+                <legend className="mb-3 text-lg font-bold">Extras</legend>
+                <ul className="grid gap-3 sm:grid-cols-2">
                   {extras.map((extra) => (
                     <li key={extra.id}>
-                      <label className="flex h-full cursor-pointer items-start gap-4 rounded-2xl border border-sand-200 bg-white p-5 transition hover:border-sand-300 has-checked:border-forest-600 has-checked:bg-mint-50 has-checked:ring-2 has-checked:ring-forest-600 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-mint-500">
+                      <label
+                        className={`${optionClass} h-full items-start gap-4`}
+                      >
                         <input
                           type="checkbox"
                           className="peer sr-only"
                           checked={extraIds.includes(extra.id)}
                           onChange={() => toggleExtra(extra.id)}
                         />
-                        <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border border-sand-300 text-white peer-checked:border-forest-600 peer-checked:bg-forest-600">
+                        <span className={`${markClass} mt-0.5 rounded-[2px]`}>
                           <Check
                             aria-hidden
                             className="size-3.5"
@@ -564,10 +521,8 @@ export function BookingWizard() {
                         </span>
                         <span className="flex-1">
                           <span className="flex items-baseline justify-between gap-3">
-                            <span className="font-display font-bold tracking-tight">
-                              {extra.name}
-                            </span>
-                            <span className="text-sm font-semibold whitespace-nowrap text-forest-600">
+                            <span className="font-bold">{extra.name}</span>
+                            <span className="text-sm font-semibold whitespace-nowrap">
                               + {formatEuro(extra.pricePerDay)} / Tag
                             </span>
                           </span>
@@ -579,18 +534,18 @@ export function BookingWizard() {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </fieldset>
             </section>
           )}
 
           {/* Schritt 4: Fahrerdaten */}
           {step === 3 && (
-            <section className="card animate-rise p-6 sm:p-8">
-              <h1 className="h-display text-3xl">Wer fährt?</h1>
-              <p className="mt-2 text-muted">
-                Wir brauchen nur das Nötigste, um Ihr Fahrzeug zu reservieren.
+            <section>
+              <h1 className="display text-4xl sm:text-6xl">Wer fährt?</h1>
+              <p className="mt-3 text-muted">
+                Bitte die Daten der Person, die das Fahrzeug abholt.
               </p>
-              <div className="mt-8 grid gap-5 sm:grid-cols-2">
+              <div className="mt-8 grid max-w-2xl gap-5 sm:grid-cols-2">
                 <div>
                   <label htmlFor="firstName" className="field-label">
                     Vorname
@@ -627,7 +582,6 @@ export function BookingWizard() {
                     className="field"
                     required
                     autoComplete="email"
-                    placeholder="name@beispiel.de"
                     value={driver.email}
                     onChange={updateDriver("email")}
                   />
@@ -664,13 +618,13 @@ export function BookingWizard() {
                 <div className="sm:col-span-2">
                   <label htmlFor="note" className="field-label">
                     Anmerkungen{" "}
-                    <span className="font-normal text-subtle">(optional)</span>
+                    <span className="font-normal text-muted">(optional)</span>
                   </label>
                   <textarea
                     id="note"
                     rows={3}
                     className="field"
-                    placeholder="Zum Beispiel Flugnummer oder besondere Wünsche"
+                    placeholder="z. B. Flugnummer"
                     value={driver.note}
                     onChange={updateDriver("note")}
                   />
@@ -681,100 +635,90 @@ export function BookingWizard() {
 
           {/* Schritt 5: Übersicht */}
           {step === 4 && (
-            <section className="animate-rise space-y-6">
-              <div className="card p-6 sm:p-8">
-                <h1 className="h-display text-3xl">Stimmt alles?</h1>
-                <p className="mt-2 text-muted">
-                  Prüfen Sie Ihre Angaben, bevor Sie reservieren.
-                </p>
-                <dl className="mt-6 divide-y divide-sand-200 border-y border-sand-200">
-                  {[
-                    {
-                      step: 0,
-                      term: "Zeitraum",
-                      lines: [
-                        `${formatDate(fromDate)}, ${fromTime} Uhr – ${formatDate(toDate)}, ${toTime} Uhr`,
-                        station.name,
-                      ],
-                    },
-                    {
-                      step: 1,
-                      term: "Fahrzeug",
-                      lines: [vehicle ? `${vehicle.name} oder ähnlich` : "–"],
-                    },
-                    {
-                      step: 2,
-                      term: "Schutz & Extras",
-                      lines: [
-                        `Schutz „${protection.name}“ · ${protection.deductible}`,
-                        extraTotals.length
-                          ? extraTotals
-                              .map((item) => item.extra.name)
-                              .join(", ")
-                          : "Keine Extras",
-                      ],
-                    },
-                    {
-                      step: 3,
-                      term: "Fahrer",
-                      lines: [
-                        `${driver.firstName} ${driver.lastName}`,
-                        `${driver.email} · ${driver.phone}`,
-                      ],
-                    },
-                  ].map((row) => (
-                    <div
-                      key={row.term}
-                      className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 py-5 sm:grid-cols-[9rem_1fr_auto]"
-                    >
-                      <dt className="font-display font-bold tracking-tight max-sm:col-span-2">
-                        {row.term}
-                      </dt>
-                      <dd className="min-w-0 text-muted">
-                        {row.lines.map((line) => (
-                          <span key={line} className="block break-words">
-                            {line}
-                          </span>
-                        ))}
-                      </dd>
-                      <dd>
-                        <button
-                          type="button"
-                          onClick={() => goTo(row.step)}
-                          aria-label={`${row.term} ändern`}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-forest-600 hover:bg-sand-100"
-                        >
-                          <Pencil aria-hidden className="size-3.5" /> Ändern
-                        </button>
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
+            <section>
+              <h1 className="display text-4xl sm:text-6xl">Angaben prüfen</h1>
+              <dl className="mt-8 border-t border-ink">
+                {[
+                  {
+                    step: 0,
+                    term: "Zeitraum",
+                    lines: [
+                      `${formatDate(fromDate)}, ${fromTime} Uhr bis ${formatDate(toDate)}, ${toTime} Uhr`,
+                      station.name,
+                    ],
+                  },
+                  {
+                    step: 1,
+                    term: "Fahrzeug",
+                    lines: [vehicle ? `${vehicle.name} oder ähnlich` : "–"],
+                  },
+                  {
+                    step: 2,
+                    term: "Schutz und Extras",
+                    lines: [
+                      `Schutz „${protection.name}“, ${protection.deductible}`,
+                      extraTotals.length
+                        ? extraTotals.map((item) => item.extra.name).join(", ")
+                        : "Keine Extras",
+                    ],
+                  },
+                  {
+                    step: 3,
+                    term: "Fahrer",
+                    lines: [
+                      `${driver.firstName} ${driver.lastName}`,
+                      `${driver.email}, ${driver.phone}`,
+                    ],
+                  },
+                ].map((row) => (
+                  <div
+                    key={row.term}
+                    className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-1 border-b border-line py-5 sm:grid-cols-[11rem_1fr_auto]"
+                  >
+                    <dt className="font-bold max-sm:col-span-2">{row.term}</dt>
+                    <dd className="min-w-0 text-muted">
+                      {row.lines.map((line) => (
+                        <span key={line} className="block break-words">
+                          {line}
+                        </span>
+                      ))}
+                    </dd>
+                    <dd>
+                      <button
+                        type="button"
+                        onClick={() => goTo(row.step)}
+                        aria-label={`${row.term} ändern`}
+                        className="cursor-pointer text-sm font-semibold underline decoration-ink/25 underline-offset-4 hover:decoration-ink"
+                      >
+                        Ändern
+                      </button>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
 
-                <label className="mt-6 flex cursor-pointer items-start gap-3 text-[0.9375rem] leading-relaxed">
-                  <input
-                    type="checkbox"
-                    required
-                    checked={accepted}
-                    onChange={(event) => setAccepted(event.target.checked)}
-                    className="mt-1 size-4 shrink-0 accent-forest-600"
-                  />
-                  <span>
-                    Ich habe die{" "}
-                    <Link
-                      href="/info#konditionen"
-                      target="_blank"
-                      className="font-semibold underline underline-offset-2"
-                    >
-                      Mietbedingungen
-                    </Link>{" "}
-                    gelesen und bin einverstanden.
-                  </span>
-                </label>
-              </div>
+              <label className="mt-8 flex cursor-pointer items-start gap-3 leading-relaxed">
+                <input
+                  type="checkbox"
+                  required
+                  checked={accepted}
+                  onChange={(event) => setAccepted(event.target.checked)}
+                  className="mt-1 size-4 shrink-0 accent-brand"
+                />
+                <span>
+                  Ich habe die{" "}
+                  <Link
+                    href="/info#konditionen"
+                    target="_blank"
+                    className="font-semibold underline underline-offset-4"
+                  >
+                    Mietbedingungen
+                  </Link>{" "}
+                  gelesen und bin einverstanden.
+                </span>
+              </label>
 
-              <p className="flex gap-3 rounded-2xl bg-mint-50 p-4 text-sm leading-relaxed text-forest-700 ring-1 ring-mint-200">
-                <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
+              <p className="mt-6 max-w-xl border-l-2 border-ink pl-4 text-sm leading-relaxed text-muted">
                 Bezahlt wird bei der Abholung an der Station. Die Online-Zahlung
                 ist in dieser Demo noch nicht angebunden.
               </p>
@@ -784,19 +728,19 @@ export function BookingWizard() {
           {error && (
             <p
               role="alert"
-              className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800 ring-1 ring-red-200"
+              className="mt-6 border-l-2 border-red-700 pl-4 text-[0.9375rem] font-semibold text-red-700"
             >
               {error}
             </p>
           )}
 
           {/* Navigation */}
-          <div className="sticky bottom-0 z-10 -mx-5 mt-6 flex items-center justify-between gap-4 border-t border-sand-200 bg-sand-50/95 px-5 py-4 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+          <div className="sticky bottom-0 z-10 -mx-5 mt-10 flex items-center justify-between gap-4 border-t border-line bg-white px-5 py-4 sm:static sm:mx-0 sm:px-0 sm:pt-6 sm:pb-0">
             {step > 0 ? (
               <button
                 type="button"
                 onClick={() => goTo(step - 1)}
-                className="btn btn-ghost px-5"
+                className="btn btn-outline px-4"
               >
                 <ArrowLeft aria-hidden className="size-4" />
                 <span className="max-sm:sr-only">Zurück</span>
@@ -804,19 +748,18 @@ export function BookingWizard() {
             ) : (
               <span />
             )}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-5">
               {vehicle && days > 0 && (
                 <p className="text-right leading-tight lg:hidden">
-                  <span className="block text-xs text-subtle">Gesamt</span>
-                  <span className="font-display text-lg font-extrabold tabular-nums">
+                  <span className="block text-xs text-muted">Gesamt</span>
+                  <span className="figure text-2xl">
                     {formatEuro(quote.total)}
                   </span>
                 </p>
               )}
               {step !== 1 || vehicle ? (
-                <button type="submit" className="btn btn-primary">
+                <button type="submit" className="btn btn-primary min-w-36">
                   {step === 4 ? "Jetzt reservieren" : "Weiter"}
-                  <ArrowRight aria-hidden className="size-4" />
                 </button>
               ) : null}
             </div>

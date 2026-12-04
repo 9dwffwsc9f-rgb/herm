@@ -10,14 +10,13 @@ export const metadata: Metadata = {
 function BookingSkeleton() {
   return (
     <div
-      className="container-page py-8 sm:py-12"
+      className="container-page py-14"
       aria-busy="true"
       aria-label="Buchung wird geladen"
     >
-      <div className="h-8 rounded-full bg-sand-100" />
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_22rem]">
-        <div className="card h-96 animate-pulse" />
-        <div className="card h-72 animate-pulse" />
+      <div className="grid gap-10 lg:grid-cols-[1fr_22rem]">
+        <div className="h-80 animate-pulse bg-panel" />
+        <div className="h-64 animate-pulse bg-panel" />
       </div>
     </div>
   );

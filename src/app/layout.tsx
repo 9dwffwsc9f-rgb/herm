@@ -4,39 +4,31 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
-const manrope = localFont({
-  src: "../fonts/manrope-latin-wght-normal.woff2",
-  variable: "--font-manrope",
-  weight: "200 800",
-  display: "swap",
-});
-
-const inter = localFont({
-  src: "../fonts/inter-latin-wght-normal.woff2",
-  variable: "--font-inter",
+// Archivo mit Breitenachse: normal für Fließtext, schmal für Überschriften.
+const archivo = localFont({
+  src: "../fonts/archivo-latin-wdth-normal.woff2",
+  variable: "--font-archivo",
   weight: "100 900",
   display: "swap",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Herm – Autovermietung ohne Umwege",
+    default: "Herm Autovermietung",
     template: "%s · Herm Autovermietung",
   },
   description:
-    "Mietwagen einfach online buchen: vom Kleinwagen bis zum 9-Sitzer. Faire Preise, gepflegte Fahrzeuge und persönlicher Service bei Herm.",
+    "Mietwagen, Kombis, SUVs und 9-Sitzer online reservieren. Vollkasko, Freikilometer und Mehrwertsteuer sind im Preis enthalten.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#06150f",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="de"
-      className={`${manrope.variable} ${inter.variable} h-full antialiased`}
-    >
+    <html lang="de" className={`${archivo.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <SiteHeader />
         <main className="flex-1">{children}</main>

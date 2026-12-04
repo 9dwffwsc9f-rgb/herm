@@ -20,8 +20,6 @@ export type Vehicle = {
   name: string;
   category: Category;
   body: BodyType;
-  /** Lackfarbe der Illustration */
-  color: string;
   pricePerDay: number;
   seats: number;
   doors: number;
@@ -49,7 +47,6 @@ export const fleet: Vehicle[] = [
     name: "VW Polo",
     category: "Kleinwagen",
     body: "kleinwagen",
-    color: "#e9ecea",
     pricePerDay: 39,
     seats: 5,
     doors: 5,
@@ -65,7 +62,6 @@ export const fleet: Vehicle[] = [
     name: "Opel Corsa Electric",
     category: "Kleinwagen",
     body: "kleinwagen",
-    color: "#55e2a6",
     pricePerDay: 45,
     seats: 5,
     doors: 5,
@@ -80,7 +76,6 @@ export const fleet: Vehicle[] = [
     name: "VW Golf",
     category: "Kompakt",
     body: "kleinwagen",
-    color: "#2b5d8a",
     pricePerDay: 52,
     seats: 5,
     doors: 5,
@@ -96,7 +91,6 @@ export const fleet: Vehicle[] = [
     name: "BMW 3er Limousine",
     category: "Limousine",
     body: "limousine",
-    color: "#1b2a33",
     pricePerDay: 89,
     seats: 5,
     doors: 4,
@@ -112,7 +106,6 @@ export const fleet: Vehicle[] = [
     name: "Tesla Model 3",
     category: "Limousine",
     body: "limousine",
-    color: "#f4f5f4",
     pricePerDay: 95,
     seats: 5,
     doors: 4,
@@ -127,7 +120,6 @@ export const fleet: Vehicle[] = [
     name: "Audi A4 Avant",
     category: "Kombi",
     body: "kombi",
-    color: "#7d868c",
     pricePerDay: 79,
     seats: 5,
     doors: 5,
@@ -142,7 +134,6 @@ export const fleet: Vehicle[] = [
     name: "Mercedes C-Klasse T-Modell",
     category: "Kombi",
     body: "kombi",
-    color: "#14382c",
     pricePerDay: 92,
     seats: 5,
     doors: 5,
@@ -157,7 +148,6 @@ export const fleet: Vehicle[] = [
     name: "VW Tiguan",
     category: "SUV",
     body: "suv",
-    color: "#b7402d",
     pricePerDay: 85,
     seats: 5,
     doors: 5,
@@ -173,7 +163,6 @@ export const fleet: Vehicle[] = [
     name: "BMW X5",
     category: "SUV",
     body: "suv",
-    color: "#10161a",
     pricePerDay: 139,
     seats: 5,
     doors: 5,
@@ -188,7 +177,6 @@ export const fleet: Vehicle[] = [
     name: "Mercedes Vito Tourer",
     category: "Van",
     body: "transporter",
-    color: "#dfe3e1",
     pricePerDay: 119,
     seats: 9,
     doors: 5,

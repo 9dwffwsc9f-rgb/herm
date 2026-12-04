@@ -1,13 +1,10 @@
+/** Wortmarke: breit und schwer gesetzt. */
 export function Logo({ className = "" }: { className?: string }) {
   return (
     <span
-      className={`inline-flex items-baseline font-display text-[1.6rem] leading-none font-extrabold tracking-[-0.06em] ${className}`}
+      className={`inline-block text-[1.5rem] leading-none font-black tracking-[-0.03em] uppercase [font-stretch:125%] ${className}`}
     >
-      herm
-      <span
-        aria-hidden
-        className="ml-[0.08em] inline-block size-[0.22em] rounded-full bg-mint-400"
-      />
+      Herm
     </span>
   );
 }
