@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { formatEuro } from "@/lib/booking";
 import { requirementText, type Category } from "@/lib/fleet";
-import { CarIllustration } from "./car-illustration";
+import { VehicleImage } from "./vehicle-image";
 
 export function CategoryCard({ category }: { category: Category }) {
   const { vehicle } = category;
@@ -17,10 +17,14 @@ export function CategoryCard({ category }: { category: Category }) {
         <span className="absolute top-3 left-3 text-xs font-semibold tracking-wide text-muted uppercase">
           {category.code}
         </span>
-        <CarIllustration
-          body={vehicle.body}
-          className="mx-auto w-full max-w-[22rem]"
-        />
+        {/* Feste Fläche im Format der Fotos, damit Karten mit Foto und Zeichnung gleich hoch sind. */}
+        <div className="mx-auto flex aspect-[940/404] w-full max-w-[22rem] items-end">
+          <VehicleImage
+            vehicle={vehicle}
+            sizes="(min-width: 640px) 22rem, 90vw"
+            className="w-full"
+          />
+        </div>
       </div>
 
       <div className="flex flex-1 flex-col pt-4">

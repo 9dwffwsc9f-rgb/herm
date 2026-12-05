@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { ArrowLeft, Check } from "lucide-react";
-import { CarIllustration } from "@/components/car-illustration";
+import { VehicleImage } from "@/components/vehicle-image";
 import {
   absoluteMinAge,
   addDays,
@@ -460,8 +460,9 @@ export function BookingWizard() {
                           selected ? "bg-brand-tint sm:-mx-4 sm:px-4" : ""
                         }`}
                       >
-                        <CarIllustration
-                          body={item.vehicle.body}
+                        <VehicleImage
+                          vehicle={item.vehicle}
+                          sizes="13rem"
                           className="w-full max-w-[13rem]"
                         />
                         <div className="min-w-0">

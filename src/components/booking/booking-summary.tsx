@@ -1,4 +1,4 @@
-import { CarIllustration } from "@/components/car-illustration";
+import { VehicleImage } from "@/components/vehicle-image";
 import {
   formatDate,
   formatEuro,
@@ -43,8 +43,9 @@ export function BookingSummary({
 
       {category ? (
         <div className="mt-3 border-b border-line pb-5">
-          <CarIllustration
-            body={category.vehicle.body}
+          <VehicleImage
+            vehicle={category.vehicle}
+            sizes="17rem"
             className="w-full max-w-[17rem]"
           />
           <p className="mt-2 font-bold">{category.name}</p>

@@ -3,6 +3,15 @@
 // Mindestalter, Führerscheindauer, Leistung und Höchstgeschwindigkeit stammen von Herm.
 // Die Tagespreise sind PLATZHALTER und müssen noch festgelegt werden.
 
+import type { StaticImageData } from "next/image";
+import bmw120i from "@/images/fahrzeuge/bmw-120i.png";
+import bmwM135i from "@/images/fahrzeuge/bmw-m135i.png";
+import bmw320i from "@/images/fahrzeuge/bmw-320i.png";
+import bmwM350 from "@/images/fahrzeuge/bmw-m350.png";
+import bmwM3 from "@/images/fahrzeuge/bmw-m3.png";
+import bmwM2 from "@/images/fahrzeuge/bmw-m2.png";
+import bmwM5 from "@/images/fahrzeuge/bmw-m5.png";
+
 export type BodyType = "kompakt" | "limousine" | "coupe";
 
 export type ClassGroup = "Compact" | "Sedan" | "Special";
@@ -102,6 +111,8 @@ export type Vehicle = {
   /** Höchstgeschwindigkeit in km/h */
   vmax: number;
   rentalClass: RentalClass;
+  /** Foto auf weißem Grund. Ohne Foto wird die Zeichnung der Karosserieform gezeigt. */
+  image?: StaticImageData;
   /** In der Liste von Herm mit * markiert – Bedeutung noch offen, bisher ohne Wirkung. */
   starred?: boolean;
 };
@@ -115,6 +126,7 @@ const fleet: Vehicle[] = [
     ps: 170,
     vmax: 226,
     rentalClass: CE,
+    image: bmw120i,
     starred: true,
   },
   {
@@ -132,6 +144,7 @@ const fleet: Vehicle[] = [
     ps: 300,
     vmax: 250,
     rentalClass: CES,
+    image: bmwM135i,
     starred: true,
   },
   {
@@ -149,6 +162,7 @@ const fleet: Vehicle[] = [
     ps: 211,
     vmax: 235,
     rentalClass: SE,
+    image: bmw320i,
   },
   {
     id: "bmw-m350",
@@ -157,6 +171,7 @@ const fleet: Vehicle[] = [
     ps: 433,
     vmax: 250,
     rentalClass: SES,
+    image: bmwM350,
   },
   {
     id: "bmw-m3",
@@ -165,6 +180,7 @@ const fleet: Vehicle[] = [
     ps: 530,
     vmax: 275,
     rentalClass: SEP,
+    image: bmwM3,
   },
   {
     id: "bmw-m2",
@@ -173,6 +189,7 @@ const fleet: Vehicle[] = [
     ps: 480,
     vmax: 275,
     rentalClass: GA,
+    image: bmwM2,
   },
   {
     id: "audi-rs3",
@@ -197,6 +214,7 @@ const fleet: Vehicle[] = [
     ps: 727,
     vmax: 305,
     rentalClass: GC,
+    image: bmwM5,
   },
 ];
 

@@ -19,7 +19,7 @@ export default function FleetPage() {
       <section className="container-page pt-8 pb-16 sm:pb-24">
         <FleetBrowser />
         <p className="mt-12 max-w-2xl text-sm leading-relaxed text-muted">
-          Die Abbildungen zeigen die Karosserieform, nicht das konkrete Modell.{" "}
+          Wo noch kein Foto vorliegt, zeigt eine Zeichnung die Karosserieform.{" "}
           <Link
             href="/info#mindestalter"
             className="font-semibold text-ink underline underline-offset-4"
