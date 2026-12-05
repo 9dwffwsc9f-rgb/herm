@@ -1,4 +1,5 @@
 // Fahrzeugklassen und Modelle von Herm.
+// Gebucht und angezeigt werden Klassen. Jede Klasse zeigt ihr erstes Modell aus der Liste von Herm.
 // Mindestalter, Führerscheindauer, Leistung und Höchstgeschwindigkeit stammen von Herm.
 // Die Tagespreise sind PLATZHALTER und müssen noch festgelegt werden.
 
@@ -16,6 +17,8 @@ export type RentalClass = {
   minLicenseMonths: number;
   /** Platzhalterpreis */
   pricePerDay: number;
+  /** Auf der Startseite zeigen */
+  featured?: boolean;
 };
 
 export const classGroups: ClassGroup[] = ["Compact", "Sedan", "Special"];
@@ -27,6 +30,7 @@ const CE: RentalClass = {
   minAge: 18,
   minLicenseMonths: 0,
   pricePerDay: 79,
+  featured: true,
 };
 const CES: RentalClass = {
   code: "CES",
@@ -35,6 +39,7 @@ const CES: RentalClass = {
   minAge: 18,
   minLicenseMonths: 12,
   pricePerDay: 129,
+  featured: true,
 };
 const SE: RentalClass = {
   code: "SE",
@@ -59,6 +64,7 @@ const SEP: RentalClass = {
   minAge: 21,
   minLicenseMonths: 24,
   pricePerDay: 249,
+  featured: true,
 };
 const GA: RentalClass = {
   code: "SEP-GA",
@@ -83,9 +89,10 @@ const GC: RentalClass = {
   minAge: 24,
   minLicenseMonths: 36,
   pricePerDay: 359,
+  featured: true,
 };
 
-export const rentalClasses: RentalClass[] = [CE, CES, SE, SES, SEP, GA, GB, GC];
+const rentalClasses: RentalClass[] = [CE, CES, SE, SES, SEP, GA, GB, GC];
 
 export type Vehicle = {
   id: string;
@@ -97,11 +104,10 @@ export type Vehicle = {
   rentalClass: RentalClass;
   /** In der Liste von Herm mit * markiert – Bedeutung noch offen, bisher ohne Wirkung. */
   starred?: boolean;
-  /** Auf der Startseite zeigen */
-  featured?: boolean;
 };
 
-export const fleet: Vehicle[] = [
+/** Reihenfolge wie in der Liste von Herm: Das erste Modell einer Klasse steht für die Klasse. */
+const fleet: Vehicle[] = [
   {
     id: "bmw-120i",
     name: "BMW 1er 120i",
@@ -110,7 +116,6 @@ export const fleet: Vehicle[] = [
     vmax: 226,
     rentalClass: CE,
     starred: true,
-    featured: true,
   },
   {
     id: "audi-a3",
@@ -128,7 +133,6 @@ export const fleet: Vehicle[] = [
     vmax: 250,
     rentalClass: CES,
     starred: true,
-    featured: true,
   },
   {
     id: "audi-s3",
@@ -161,7 +165,6 @@ export const fleet: Vehicle[] = [
     ps: 530,
     vmax: 275,
     rentalClass: SEP,
-    featured: true,
   },
   {
     id: "bmw-m2",
@@ -194,12 +197,29 @@ export const fleet: Vehicle[] = [
     ps: 727,
     vmax: 305,
     rentalClass: GC,
-    featured: true,
   },
 ];
 
-export function getVehicle(id: string | null | undefined) {
-  return fleet.find((vehicle) => vehicle.id === id);
+/** Eine buchbare Klasse mit dem Modell, das für sie gezeigt wird. */
+export type Category = RentalClass & {
+  vehicle: Vehicle;
+  /** z. B. „BMW 1er 120i oder ähnlich“ – der Zusatz nur, wenn die Klasse mehrere Modelle hat. */
+  modelLabel: string;
+};
+
+export const categories: Category[] = rentalClasses.map((rentalClass) => {
+  const models = fleet.filter((item) => item.rentalClass === rentalClass);
+  const vehicle = models[0];
+  return {
+    ...rentalClass,
+    vehicle,
+    modelLabel:
+      models.length > 1 ? `${vehicle.name} oder ähnlich` : vehicle.name,
+  };
+});
+
+export function getCategory(code: string | null | undefined) {
+  return categories.find((category) => category.code === code);
 }
 
 export function licenseText(months: number) {

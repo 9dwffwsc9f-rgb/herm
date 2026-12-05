@@ -3,15 +3,15 @@ import { ArrowRight } from "lucide-react";
 import { CarIllustration } from "@/components/car-illustration";
 import { ClassTable } from "@/components/class-table";
 import { SearchWidget } from "@/components/search-widget";
-import { VehicleCard } from "@/components/vehicle-card";
+import { CategoryCard } from "@/components/category-card";
 import { stations } from "@/lib/booking";
-import { fleet, rentalClasses } from "@/lib/fleet";
+import { categories } from "@/lib/fleet";
 
 // Beispieltexte – Konditionen bitte an die tatsächlichen Mietbedingungen anpassen.
 const steps = [
   {
     title: "Online reservieren",
-    text: "Station und Zeitraum wählen, Fahrzeug aussuchen, Daten eintragen. Das dauert etwa zwei Minuten.",
+    text: "Station und Zeitraum wählen, Fahrzeugklasse aussuchen, Daten eintragen. Das dauert etwa zwei Minuten.",
   },
   {
     title: "An der Station abholen",
@@ -37,10 +37,12 @@ const included = [
 ];
 
 export default function HomePage() {
-  const featured = fleet.filter((vehicle) => vehicle.featured);
-  const topModel = fleet.reduce((a, b) => (b.ps > a.ps ? b : a));
-  const classesFrom18 = rentalClasses.filter(
-    (item) => item.minAge === 18,
+  const featured = categories.filter((category) => category.featured);
+  const topModel = categories
+    .map((category) => category.vehicle)
+    .reduce((a, b) => (b.ps > a.ps ? b : a));
+  const classesFrom18 = categories.filter(
+    (category) => category.minAge === 18,
   ).length;
 
   return (
@@ -57,10 +59,9 @@ export default function HomePage() {
             BMW und Audi mieten. Ab&nbsp;18.
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/85">
-            {fleet.length} Modelle vom BMW 1er bis zum{" "}
+            {categories.length} Fahrzeugklassen vom BMW 1er bis zum{" "}
             {topModel.name.replace("BMW ", "")} mit {topModel.ps} PS.{" "}
-            {classesFrom18} unserer {rentalClasses.length} Klassen fahren Sie
-            schon mit 18 Jahren.
+            {classesFrom18} davon fahren Sie schon mit 18 Jahren.
           </p>
           <div className="mt-10">
             <SearchWidget />
@@ -72,18 +73,18 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Fahrzeuge */}
+      {/* Fahrzeugklassen */}
       <section className="container-page py-16 sm:py-24">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="display text-4xl sm:text-6xl">Aus der Flotte</h2>
+          <h2 className="display text-4xl sm:text-6xl">Unsere Klassen</h2>
           <Link href="/flotte" className="link-arrow">
-            Alle {fleet.length} Fahrzeuge{" "}
+            Alle {categories.length} Klassen{" "}
             <ArrowRight aria-hidden className="size-4" />
           </Link>
         </div>
         <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {featured.map((vehicle) => (
-            <VehicleCard key={vehicle.id} vehicle={vehicle} />
+          {featured.map((category) => (
+            <CategoryCard key={category.code} category={category} />
           ))}
         </div>
       </section>

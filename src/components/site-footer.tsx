@@ -7,7 +7,7 @@ const columns = [
     title: "Mieten",
     links: [
       { href: "/buchen", label: "Fahrzeug buchen" },
-      { href: "/flotte", label: "Alle Fahrzeuge" },
+      { href: "/flotte", label: "Alle Klassen" },
       { href: "/info#voraussetzungen", label: "Was Sie mitbringen" },
       { href: "/info#konditionen", label: "Konditionen" },
     ],

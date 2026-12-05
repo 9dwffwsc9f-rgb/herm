@@ -1,16 +1,16 @@
-import { fleet, rentalClasses } from "@/lib/fleet";
+import { categories } from "@/lib/fleet";
 
-/** Alle Klassen mit Modellen, Mindestalter und nötiger Führerscheindauer. */
+/** Alle Klassen mit Fahrzeug, Mindestalter und nötiger Führerscheindauer. */
 export function ClassTable() {
   return (
     <div className="border-t border-ink">
       <div className="hidden grid-cols-[1.3fr_1.5fr_0.7fr_0.8fr] gap-6 border-b border-line py-3 text-sm font-semibold text-muted md:grid">
         <span>Klasse</span>
-        <span>Modelle</span>
+        <span>Fahrzeug</span>
         <span>Mindestalter</span>
         <span>Führerschein seit</span>
       </div>
-      {rentalClasses.map((item) => (
+      {categories.map((item) => (
         <dl
           key={item.code}
           className="grid grid-cols-2 gap-x-6 gap-y-2 border-b border-line py-4 md:grid-cols-[1.3fr_1.5fr_0.7fr_0.8fr]"
@@ -23,12 +23,9 @@ export function ClassTable() {
             </dd>
           </div>
           <div className="col-span-2 md:col-span-1">
-            <dt className="sr-only">Modelle</dt>
+            <dt className="sr-only">Fahrzeug</dt>
             <dd className="text-muted">
-              {fleet
-                .filter((vehicle) => vehicle.rentalClass === item)
-                .map((vehicle) => vehicle.name)
-                .join(", ")}
+              {item.modelLabel}, {item.vehicle.ps} PS
             </dd>
           </div>
           <div>

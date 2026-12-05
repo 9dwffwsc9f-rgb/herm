@@ -5,7 +5,6 @@ import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { ArrowLeft, Check } from "lucide-react";
 import { CarIllustration } from "@/components/car-illustration";
-import { vehicleFacts } from "@/components/vehicle-card";
 import {
   absoluteMinAge,
   addDays,
@@ -25,16 +24,15 @@ import {
   waiverMonths,
   type Protection,
 } from "@/lib/booking";
-import { fleet, getVehicle, licenseText, requirementText } from "@/lib/fleet";
+import {
+  categories,
+  getCategory,
+  licenseText,
+  requirementText,
+} from "@/lib/fleet";
 import { BookingSummary, type Quote } from "./booking-summary";
 
-const stepLabels = [
-  "Zeitraum",
-  "Fahrzeug",
-  "Extras",
-  "Ihre Daten",
-  "Übersicht",
-];
+const stepLabels = ["Zeitraum", "Klasse", "Extras", "Ihre Daten", "Übersicht"];
 
 type Driver = {
   firstName: string;
@@ -79,8 +77,8 @@ export function BookingWizard() {
   });
   const [fromTime, setFromTime] = useState(() => asTime(params.get("vonZeit")));
   const [toTime, setToTime] = useState(() => asTime(params.get("bisZeit")));
-  const [vehicleId, setVehicleId] = useState(
-    () => getVehicle(params.get("fahrzeug"))?.id ?? "",
+  const [classCode, setClassCode] = useState(
+    () => getCategory(params.get("klasse"))?.code ?? "",
   );
   const [protectionId, setProtectionId] = useState<Protection["id"]>("basis");
   const [extraIds, setExtraIds] = useState<string[]>([]);
@@ -91,7 +89,7 @@ export function BookingWizard() {
   const [error, setError] = useState("");
   const [bookingNumber, setBookingNumber] = useState("");
 
-  // Wer mit gültigem Zeitraum von der Startseite kommt, landet direkt bei der Fahrzeugwahl.
+  // Wer mit gültigem Zeitraum von der Startseite kommt, landet direkt bei der Klassenwahl.
   const [step, setStep] = useState(() => {
     const cameWithPeriod =
       isDate(params.get("von")) &&
@@ -106,14 +104,13 @@ export function BookingWizard() {
   });
   const [maxStep, setMaxStep] = useState(step);
 
-  const vehicle = getVehicle(vehicleId);
+  const rentalClass = getCategory(classCode);
   const station = getStation(stationId) ?? stations[0];
   const protection =
     protections.find((item) => item.id === protectionId) ?? protections[0];
   const days = rentalDays(fromDate, fromTime, toDate, toTime);
 
   // Freigaben für jüngere Zusatzfahrer: nur wo die Klasse Spielraum lässt, nie unter 18.
-  const rentalClass = vehicle?.rentalClass;
   const reducedAge = rentalClass
     ? Math.max(absoluteMinAge, rentalClass.minAge - waiverMonths / 12)
     : absoluteMinAge;
@@ -189,23 +186,23 @@ export function BookingWizard() {
         return setError("Das Abholdatum liegt in der Vergangenheit.");
       if (days < 1)
         return setError("Die Rückgabe muss nach der Abholung liegen.");
-      // Fahrzeug schon über die Flottenseite gewählt? Dann direkt zu den Extras.
-      return goTo(vehicle && maxStep < 1 ? 2 : 1);
+      // Klasse schon über die Flottenseite gewählt? Dann direkt zu den Extras.
+      return goTo(rentalClass && maxStep < 1 ? 2 : 1);
     }
-    if (step === 1 && !vehicle)
-      return setError("Bitte wählen Sie ein Fahrzeug aus.");
-    if (step === 3 && rentalClass && vehicle) {
+    if (step === 1 && !rentalClass)
+      return setError("Bitte wählen Sie eine Fahrzeugklasse aus.");
+    if (step === 3 && rentalClass) {
       // Der Hauptfahrer muss die Vorgaben der Klasse am Abholtag selbst erfüllen.
       if (ageOn(driver.birthDate, fromDate) < rentalClass.minAge)
         return setError(
-          `Für den ${vehicle.name} müssen Sie bei der Abholung mindestens ${rentalClass.minAge} Jahre alt sein. Bitte wählen Sie ein anderes Fahrzeug.`,
+          `Für die Klasse ${rentalClass.name} müssen Sie bei der Abholung mindestens ${rentalClass.minAge} Jahre alt sein. Bitte wählen Sie eine andere Klasse.`,
         );
       if (
         monthsBetween(driver.licenseDate, fromDate) <
         rentalClass.minLicenseMonths
       )
         return setError(
-          `Für den ${vehicle.name} brauchen Sie den Führerschein seit mindestens ${rentalClass.minLicenseMonths} Monaten. Bitte wählen Sie ein anderes Fahrzeug.`,
+          `Für die Klasse ${rentalClass.name} brauchen Sie den Führerschein seit mindestens ${rentalClass.minLicenseMonths} Monaten. Bitte wählen Sie eine andere Klasse.`,
         );
     }
     if (step === 4) {
@@ -217,8 +214,8 @@ export function BookingWizard() {
     goTo(step + 1);
   }
 
-  function selectVehicle(id: string) {
-    setVehicleId(id);
+  function selectClass(code: string) {
+    setClassCode(code);
     goTo(2);
   }
 
@@ -235,7 +232,7 @@ export function BookingWizard() {
 
   const summary = (
     <BookingSummary
-      vehicle={vehicle}
+      category={rentalClass}
       station={station}
       fromDate={fromDate}
       fromTime={fromTime}
@@ -294,7 +291,7 @@ export function BookingWizard() {
                 Zur Startseite
               </Link>
               <Link href="/flotte" className="btn btn-outline">
-                Alle Fahrzeuge
+                Alle Klassen
               </Link>
             </div>
           </div>
@@ -441,57 +438,57 @@ export function BookingWizard() {
             </section>
           )}
 
-          {/* Schritt 2: Fahrzeug */}
+          {/* Schritt 2: Fahrzeugklasse */}
           {step === 1 && (
             <section>
-              <h1 className="display text-4xl sm:text-6xl">Fahrzeug wählen</h1>
+              <h1 className="display text-4xl sm:text-6xl">
+                Fahrzeugklasse wählen
+              </h1>
               <p className="mt-3 text-muted">
-                {fleet.length} Fahrzeuge frei vom {formatDate(fromDate)} bis{" "}
+                {categories.length} Klassen frei vom {formatDate(fromDate)} bis{" "}
                 {formatDate(toDate)}.
               </p>
               <ul className="mt-8 border-t border-ink">
-                {[...fleet]
-                  .sort(
-                    (a, b) =>
-                      a.rentalClass.pricePerDay - b.rentalClass.pricePerDay ||
-                      a.ps - b.ps,
-                  )
+                {[...categories]
+                  .sort((a, b) => a.pricePerDay - b.pricePerDay)
                   .map((item) => {
-                    const selected = item.id === vehicleId;
+                    const selected = item.code === classCode;
                     return (
                       <li
-                        key={item.id}
+                        key={item.code}
                         className={`grid items-center gap-x-6 gap-y-3 border-b border-line py-5 sm:grid-cols-[12rem_1fr_auto] ${
                           selected ? "bg-brand-tint sm:-mx-4 sm:px-4" : ""
                         }`}
                       >
                         <CarIllustration
-                          body={item.body}
+                          body={item.vehicle.body}
                           className="w-full max-w-[13rem]"
                         />
                         <div className="min-w-0">
                           <h2 className="text-lg font-bold">{item.name}</h2>
+                          <p className="mt-1 text-[0.9375rem]">
+                            {item.modelLabel}
+                          </p>
                           <p className="mt-1 text-sm text-muted">
-                            {item.rentalClass.name} · {vehicleFacts(item)}
+                            {item.vehicle.ps} PS · {item.vehicle.vmax} km/h
                           </p>
                           <p className="text-sm text-muted">
-                            {requirementText(item.rentalClass)}
+                            {requirementText(item)}
                           </p>
                         </div>
                         <div className="flex items-center justify-between gap-5 sm:justify-end">
                           <p className="leading-tight sm:text-right">
                             <span className="figure text-2xl">
-                              {formatEuro(item.rentalClass.pricePerDay)}
+                              {formatEuro(item.pricePerDay)}
                             </span>
                             <span className="text-sm text-muted"> / Tag</span>
                             <span className="block text-sm text-muted">
-                              gesamt{" "}
-                              {formatEuro(item.rentalClass.pricePerDay * days)}
+                              gesamt {formatEuro(item.pricePerDay * days)}
                             </span>
                           </p>
                           <button
                             type="button"
-                            onClick={() => selectVehicle(item.id)}
+                            onClick={() => selectClass(item.code)}
                             className={`btn h-11 w-32 px-0 ${selected ? "btn-primary" : "btn-outline"}`}
                           >
                             {selected ? (
@@ -702,10 +699,10 @@ export function BookingWizard() {
               <h1 className="display text-4xl sm:text-6xl">Wer fährt?</h1>
               <p className="mt-3 max-w-xl text-muted">
                 Bitte die Daten des Hauptfahrers.
-                {vehicle && rentalClass && (
+                {rentalClass && (
                   <>
                     {" "}
-                    Für den {vehicle.name} gilt:{" "}
+                    Für die Klasse {rentalClass.name} gilt:{" "}
                     <span className="font-semibold text-ink">
                       {requirementText(rentalClass)}
                     </span>
@@ -831,12 +828,10 @@ export function BookingWizard() {
                   },
                   {
                     step: 1,
-                    term: "Fahrzeug",
-                    lines: [
-                      vehicle
-                        ? `${vehicle.name}, ${vehicle.rentalClass.name}`
-                        : "–",
-                    ],
+                    term: "Fahrzeugklasse",
+                    lines: rentalClass
+                      ? [rentalClass.name, rentalClass.modelLabel]
+                      : ["–"],
                   },
                   {
                     step: 2,
@@ -935,7 +930,7 @@ export function BookingWizard() {
               <span />
             )}
             <div className="flex items-center gap-5">
-              {vehicle && days > 0 && (
+              {rentalClass && days > 0 && (
                 <p className="text-right leading-tight lg:hidden">
                   <span className="block text-xs text-muted">Gesamt</span>
                   <span className="figure text-2xl">
@@ -943,7 +938,7 @@ export function BookingWizard() {
                   </span>
                 </p>
               )}
-              {step !== 1 || vehicle ? (
+              {step !== 1 || rentalClass ? (
                 <button type="submit" className="btn btn-primary min-w-36">
                   {step === 4 ? "Jetzt reservieren" : "Weiter"}
                 </button>

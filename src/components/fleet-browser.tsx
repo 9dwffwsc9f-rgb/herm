@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { classGroups, fleet, type ClassGroup } from "@/lib/fleet";
-import { VehicleCard } from "./vehicle-card";
+import { categories, classGroups, type ClassGroup } from "@/lib/fleet";
+import { CategoryCard } from "./category-card";
 
 type Sort = "preis-auf" | "preis-ab" | "leistung";
 
@@ -17,15 +17,13 @@ export function FleetBrowser() {
   const [from18Only, setFrom18Only] = useState(false);
   const [sort, setSort] = useState<Sort>("preis-auf");
 
-  const vehicles = fleet
-    .filter(
-      (vehicle) => group === "Alle" || vehicle.rentalClass.group === group,
-    )
-    .filter((vehicle) => !from18Only || vehicle.rentalClass.minAge === 18)
+  const visible = categories
+    .filter((category) => group === "Alle" || category.group === group)
+    .filter((category) => !from18Only || category.minAge === 18)
     .sort((a, b) => {
-      if (sort === "leistung") return b.ps - a.ps;
-      const diff = a.rentalClass.pricePerDay - b.rentalClass.pricePerDay;
-      return sort === "preis-ab" ? -diff || b.ps - a.ps : diff || a.ps - b.ps;
+      if (sort === "leistung") return b.vehicle.ps - a.vehicle.ps;
+      const diff = a.pricePerDay - b.pricePerDay;
+      return sort === "preis-ab" ? -diff : diff;
     });
 
   function reset() {
@@ -35,10 +33,10 @@ export function FleetBrowser() {
 
   return (
     <div>
-      {/* Fahrzeugklassen als Reiter */}
+      {/* Klassengruppen als Reiter */}
       <div
         role="group"
-        aria-label="Fahrzeugklasse"
+        aria-label="Klassengruppe"
         className="-mx-5 flex gap-6 overflow-x-auto border-b border-line px-5 sm:mx-0 sm:px-0"
       >
         {(["Alle", ...classGroups] as const).map((item) => {
@@ -73,7 +71,7 @@ export function FleetBrowser() {
             Ab 18 Jahren buchbar
           </label>
           <span aria-live="polite" className="text-muted">
-            {vehicles.length} {vehicles.length === 1 ? "Fahrzeug" : "Fahrzeuge"}
+            {visible.length} {visible.length === 1 ? "Klasse" : "Klassen"}
           </span>
         </div>
         <select
@@ -90,16 +88,16 @@ export function FleetBrowser() {
         </select>
       </div>
 
-      {vehicles.length > 0 ? (
+      {visible.length > 0 ? (
         <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-          {vehicles.map((vehicle) => (
-            <VehicleCard key={vehicle.id} vehicle={vehicle} />
+          {visible.map((category) => (
+            <CategoryCard key={category.code} category={category} />
           ))}
         </div>
       ) : (
         <div className="mt-8 bg-panel px-8 py-14">
           <h2 className="text-xl font-bold">
-            In dieser Auswahl haben wir kein Fahrzeug.
+            In dieser Auswahl haben wir keine Klasse.
           </h2>
           <button
             type="button"

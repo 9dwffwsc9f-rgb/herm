@@ -6,7 +6,7 @@ import {
   type Protection,
   type Station,
 } from "@/lib/booking";
-import type { Vehicle } from "@/lib/fleet";
+import type { Category } from "@/lib/fleet";
 
 export type Quote = {
   days: number;
@@ -17,7 +17,7 @@ export type Quote = {
 };
 
 export function BookingSummary({
-  vehicle,
+  category,
   station,
   fromDate,
   fromTime,
@@ -26,7 +26,7 @@ export function BookingSummary({
   protection,
   quote,
 }: {
-  vehicle?: Vehicle;
+  category?: Category;
   station: Station;
   fromDate: string;
   fromTime: string;
@@ -41,20 +41,20 @@ export function BookingSummary({
     <aside aria-label="Ihre Buchung" className="bg-panel p-6">
       <h2 className="text-lg font-bold">Ihre Buchung</h2>
 
-      {vehicle ? (
+      {category ? (
         <div className="mt-3 border-b border-line pb-5">
           <CarIllustration
-            body={vehicle.body}
+            body={category.vehicle.body}
             className="w-full max-w-[17rem]"
           />
-          <p className="mt-2 font-bold">{vehicle.name}</p>
+          <p className="mt-2 font-bold">{category.name}</p>
           <p className="text-sm text-muted">
-            {vehicle.rentalClass.name} · {vehicle.ps} PS
+            {category.modelLabel} · {category.vehicle.ps} PS
           </p>
         </div>
       ) : (
         <p className="mt-3 border-b border-line pb-5 text-[0.9375rem] text-muted">
-          Noch kein Fahrzeug gewählt.
+          Noch keine Klasse gewählt.
         </p>
       )}
 
@@ -82,13 +82,13 @@ export function BookingSummary({
         </div>
       </dl>
 
-      {vehicle && hasPeriod && (
+      {category && hasPeriod && (
         <>
           <dl className="space-y-2 border-t border-line py-5 text-[0.9375rem]">
             <div className="flex justify-between gap-4">
               <dt>
                 {quote.days} {quote.days === 1 ? "Tag" : "Tage"} ×{" "}
-                {formatEuro(vehicle.rentalClass.pricePerDay)}
+                {formatEuro(category.pricePerDay)}
               </dt>
               <dd className="tabular-nums">{formatEuro(quote.vehicleTotal)}</dd>
             </div>

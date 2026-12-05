@@ -6,15 +6,15 @@ import { PageHeader } from "@/components/page-header";
 export const metadata: Metadata = {
   title: "Fahrzeuge",
   description:
-    "Alle Mietwagen von Herm: BMW und Audi vom 1er bis zum M5, mit Leistung, Mindestalter und Preis.",
+    "Die Fahrzeugklassen von Herm: BMW und Audi vom 1er bis zum M5, mit Leistung, Mindestalter und Preis.",
 };
 
 export default function FleetPage() {
   return (
     <>
       <PageHeader
-        title="Unsere Fahrzeuge"
-        text="Elf Modelle von BMW und Audi in acht Klassen. Bei jedem Fahrzeug stehen Mindestalter und die nötige Führerscheindauer."
+        title="Unsere Fahrzeugklassen"
+        text="Acht Klassen mit BMW und Audi. Zu jeder Klasse sehen Sie ein Fahrzeug daraus, das Mindestalter und die nötige Führerscheindauer."
       />
       <section className="container-page pt-8 pb-16 sm:pb-24">
         <FleetBrowser />

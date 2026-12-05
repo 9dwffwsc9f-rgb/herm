@@ -68,7 +68,7 @@ const faqs = [
   {
     question: "Kann ich meine Buchung nachträglich ändern?",
     answer:
-      "Ja. Zeitraum, Fahrzeug und Extras können Sie bis 24 Stunden vor der Abholung kostenlos ändern. Rufen Sie uns an oder schreiben Sie uns.",
+      "Ja. Zeitraum, Fahrzeugklasse und Extras können Sie bis 24 Stunden vor der Abholung kostenlos ändern. Rufen Sie uns an oder schreiben Sie uns.",
   },
   {
     question: "Kann ich mit dem Mietwagen ins Ausland fahren?",

@@ -28,7 +28,7 @@ Danach läuft die Seite unter http://localhost:3000.
 
 ## Platzhalter
 
-Echt sind die Fahrzeuge, die Mietklassen mit Mindestalter und Führerscheindauer (`src/lib/fleet.ts`) sowie die Regel für jüngere Zusatzfahrer (`waiverFee` in `src/lib/booking.ts`).
+Gebucht und angezeigt werden Fahrzeugklassen; jede Klasse zeigt ihr erstes Modell aus der Liste. Echt sind die Fahrzeuge, die Mietklassen mit Mindestalter und Führerscheindauer (`src/lib/fleet.ts`) sowie die Regel für jüngere Zusatzfahrer (`waiverFee` in `src/lib/booking.ts`).
 
 Noch Beispieldaten sind:
 
