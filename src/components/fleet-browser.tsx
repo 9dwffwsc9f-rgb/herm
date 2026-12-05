@@ -1,38 +1,36 @@
 "use client";
 
 import { useState } from "react";
-import { categories, fleet, type Category } from "@/lib/fleet";
+import { classGroups, fleet, type ClassGroup } from "@/lib/fleet";
 import { VehicleCard } from "./vehicle-card";
 
-type Sort = "preis-auf" | "preis-ab" | "sitze";
+type Sort = "preis-auf" | "preis-ab" | "leistung";
 
 const sortLabels: Record<Sort, string> = {
   "preis-auf": "Preis aufsteigend",
   "preis-ab": "Preis absteigend",
-  sitze: "Meiste Sitzplätze",
+  leistung: "Meiste Leistung",
 };
 
 export function FleetBrowser() {
-  const [category, setCategory] = useState<Category | "Alle">("Alle");
-  const [automaticOnly, setAutomaticOnly] = useState(false);
-  const [electricOnly, setElectricOnly] = useState(false);
+  const [group, setGroup] = useState<ClassGroup | "Alle">("Alle");
+  const [from18Only, setFrom18Only] = useState(false);
   const [sort, setSort] = useState<Sort>("preis-auf");
 
   const vehicles = fleet
-    .filter((vehicle) => category === "Alle" || vehicle.category === category)
-    .filter((vehicle) => !automaticOnly || vehicle.transmission === "Automatik")
-    .filter((vehicle) => !electricOnly || vehicle.drive === "Elektro")
+    .filter(
+      (vehicle) => group === "Alle" || vehicle.rentalClass.group === group,
+    )
+    .filter((vehicle) => !from18Only || vehicle.rentalClass.minAge === 18)
     .sort((a, b) => {
-      if (sort === "preis-ab") return b.pricePerDay - a.pricePerDay;
-      if (sort === "sitze")
-        return b.seats - a.seats || a.pricePerDay - b.pricePerDay;
-      return a.pricePerDay - b.pricePerDay;
+      if (sort === "leistung") return b.ps - a.ps;
+      const diff = a.rentalClass.pricePerDay - b.rentalClass.pricePerDay;
+      return sort === "preis-ab" ? -diff || b.ps - a.ps : diff || a.ps - b.ps;
     });
 
   function reset() {
-    setCategory("Alle");
-    setAutomaticOnly(false);
-    setElectricOnly(false);
+    setGroup("Alle");
+    setFrom18Only(false);
   }
 
   return (
@@ -43,14 +41,14 @@ export function FleetBrowser() {
         aria-label="Fahrzeugklasse"
         className="-mx-5 flex gap-6 overflow-x-auto border-b border-line px-5 sm:mx-0 sm:px-0"
       >
-        {(["Alle", ...categories] as const).map((item) => {
-          const active = category === item;
+        {(["Alle", ...classGroups] as const).map((item) => {
+          const active = group === item;
           return (
             <button
               key={item}
               type="button"
               aria-pressed={active}
-              onClick={() => setCategory(item)}
+              onClick={() => setGroup(item)}
               className={`-mb-px cursor-pointer border-b-2 pt-1 pb-3 text-[0.9375rem] font-semibold whitespace-nowrap ${
                 active
                   ? "border-ink text-ink"
@@ -69,19 +67,10 @@ export function FleetBrowser() {
             <input
               type="checkbox"
               className="size-4 accent-brand"
-              checked={automaticOnly}
-              onChange={(event) => setAutomaticOnly(event.target.checked)}
+              checked={from18Only}
+              onChange={(event) => setFrom18Only(event.target.checked)}
             />
-            Nur Automatik
-          </label>
-          <label className="flex cursor-pointer items-center gap-2">
-            <input
-              type="checkbox"
-              className="size-4 accent-brand"
-              checked={electricOnly}
-              onChange={(event) => setElectricOnly(event.target.checked)}
-            />
-            Nur Elektro
+            Ab 18 Jahren buchbar
           </label>
           <span aria-live="polite" className="text-muted">
             {vehicles.length} {vehicles.length === 1 ? "Fahrzeug" : "Fahrzeuge"}

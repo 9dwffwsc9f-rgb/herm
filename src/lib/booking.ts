@@ -177,3 +177,38 @@ export function shiftDateValue(value: string, days: number) {
 export function createBookingNumber() {
   return `HERM-${Math.random().toString(36).slice(2, 8).toUpperCase().padEnd(6, "X")}`;
 }
+
+/* ---------- Mindestalter und Führerschein ---------- */
+
+/** Unter 18 Jahren fährt niemand, auch nicht mit Aufpreis. */
+export const absoluteMinAge = 18;
+
+/** Um so viele Monate darf ein Zusatzfahrer gegen Aufpreis unter den Vorgaben liegen. */
+export const waiverMonths = 12;
+
+/**
+ * Aufpreis je Freigabe (Alter oder Führerschein): 220 € je 5 Miettage,
+ * bei Mieten unter 5 Tagen pauschal 220 €.
+ * ANNAHME: Längere Mieten werden anteilig gerechnet (44 € je Tag) – bitte bestätigen.
+ */
+export function waiverFee(days: number) {
+  return days <= 5 ? 220 : Math.round((days * 220) / 5);
+}
+
+function parts(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  return match ? match.slice(1).map(Number) : null;
+}
+
+/** Volle Monate zwischen zwei Datumsangaben (JJJJ-MM-TT). */
+export function monthsBetween(from: string, on: string) {
+  const a = parts(from);
+  const b = parts(on);
+  if (!a || !b) return 0;
+  return (b[0] - a[0]) * 12 + (b[1] - a[1]) - (b[2] < a[2] ? 1 : 0);
+}
+
+/** Alter in vollen Jahren am Stichtag. */
+export function ageOn(birthDate: string, on: string) {
+  return Math.floor(monthsBetween(birthDate, on) / 12);
+}

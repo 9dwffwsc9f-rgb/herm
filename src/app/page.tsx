@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CarIllustration } from "@/components/car-illustration";
+import { ClassTable } from "@/components/class-table";
 import { SearchWidget } from "@/components/search-widget";
 import { VehicleCard } from "@/components/vehicle-card";
-import { formatEuro, stations } from "@/lib/booking";
-import { fleet } from "@/lib/fleet";
+import { stations } from "@/lib/booking";
+import { fleet, rentalClasses } from "@/lib/fleet";
 
 // Beispieltexte – Konditionen bitte an die tatsächlichen Mietbedingungen anpassen.
 const steps = [
@@ -36,25 +37,30 @@ const included = [
 ];
 
 export default function HomePage() {
-  const popular = fleet.filter((vehicle) => vehicle.popular);
-  const lowestPrice = Math.min(...fleet.map((vehicle) => vehicle.pricePerDay));
+  const featured = fleet.filter((vehicle) => vehicle.featured);
+  const topModel = fleet.reduce((a, b) => (b.ps > a.ps ? b : a));
+  const classesFrom18 = rentalClasses.filter(
+    (item) => item.minAge === 18,
+  ).length;
 
   return (
     <>
       {/* Einstieg mit Suchmaske */}
       <section className="relative overflow-hidden bg-brand text-white">
         <CarIllustration
-          body="suv"
+          body="coupe"
           variant="line"
-          className="pointer-events-none absolute top-8 -right-40 hidden w-[58rem] text-white/20 lg:block"
+          className="pointer-events-none absolute top-10 -right-36 hidden w-[58rem] text-white/20 lg:block"
         />
         <div className="container-page relative pt-14 pb-8 sm:pt-20 sm:pb-10">
           <h1 className="display max-w-3xl text-[3.4rem] sm:text-8xl">
-            Mietwagen ab {formatEuro(lowestPrice)} am&nbsp;Tag.
+            BMW und Audi mieten. Ab&nbsp;18.
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/85">
-            Vom Kleinwagen bis zum 9-Sitzer. Vollkasko, 250 Kilometer pro Tag
-            und Mehrwertsteuer sind im Preis schon enthalten.
+            {fleet.length} Modelle vom BMW 1er bis zum{" "}
+            {topModel.name.replace("BMW ", "")} mit {topModel.ps} PS.{" "}
+            {classesFrom18} unserer {rentalClasses.length} Klassen fahren Sie
+            schon mit 18 Jahren.
           </p>
           <div className="mt-10">
             <SearchWidget />
@@ -69,16 +75,34 @@ export default function HomePage() {
       {/* Fahrzeuge */}
       <section className="container-page py-16 sm:py-24">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="display text-4xl sm:text-6xl">Häufig gebucht</h2>
+          <h2 className="display text-4xl sm:text-6xl">Aus der Flotte</h2>
           <Link href="/flotte" className="link-arrow">
             Alle {fleet.length} Fahrzeuge{" "}
             <ArrowRight aria-hidden className="size-4" />
           </Link>
         </div>
         <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {popular.map((vehicle) => (
+          {featured.map((vehicle) => (
             <VehicleCard key={vehicle.id} vehicle={vehicle} />
           ))}
+        </div>
+      </section>
+
+      {/* Mindestalter je Klasse */}
+      <section className="border-t border-line">
+        <div className="container-page py-16 sm:py-24">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="display text-4xl sm:text-6xl">
+              Wer was fahren darf
+            </h2>
+            <Link href="/info#mindestalter" className="link-arrow">
+              Regeln für jüngere Fahrer{" "}
+              <ArrowRight aria-hidden className="size-4" />
+            </Link>
+          </div>
+          <div className="mt-8">
+            <ClassTable />
+          </div>
         </div>
       </section>
 

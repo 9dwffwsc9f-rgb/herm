@@ -49,7 +49,7 @@ export function BookingSummary({
           />
           <p className="mt-2 font-bold">{vehicle.name}</p>
           <p className="text-sm text-muted">
-            {vehicle.category} · oder ähnlich
+            {vehicle.rentalClass.name} · {vehicle.ps} PS
           </p>
         </div>
       ) : (
@@ -88,7 +88,7 @@ export function BookingSummary({
             <div className="flex justify-between gap-4">
               <dt>
                 {quote.days} {quote.days === 1 ? "Tag" : "Tage"} ×{" "}
-                {formatEuro(vehicle.pricePerDay)}
+                {formatEuro(vehicle.rentalClass.pricePerDay)}
               </dt>
               <dd className="tabular-nums">{formatEuro(quote.vehicleTotal)}</dd>
             </div>

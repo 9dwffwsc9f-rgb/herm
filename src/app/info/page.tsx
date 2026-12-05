@@ -2,7 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
-import { stations } from "@/lib/booking";
+import { ClassTable } from "@/components/class-table";
+import {
+  absoluteMinAge,
+  formatEuro,
+  stations,
+  waiverFee,
+  waiverMonths,
+} from "@/lib/booking";
 
 export const metadata: Metadata = {
   title: "Infos",
@@ -13,14 +20,10 @@ export const metadata: Metadata = {
 // Beispieltexte – Konditionen bitte an die tatsächlichen Mietbedingungen anpassen.
 const requirements = [
   [
-    "Mindestalter 21 Jahre",
-    "Für Oberklasse-Fahrzeuge und 9-Sitzer gilt ein Mindestalter von 25 Jahren.",
-  ],
-  [
     "Führerschein",
-    "Seit mindestens einem Jahr gültig. Bitte im Original mitbringen.",
+    "Im Original. Wie lange Sie ihn schon haben müssen, hängt von der Fahrzeugklasse ab.",
   ],
-  ["Ausweis oder Reisepass", "Von der Person, die das Fahrzeug fährt."],
+  ["Ausweis oder Reisepass", "Von jeder Person, die das Fahrzeug fährt."],
   [
     "Karte für die Kaution",
     "Kredit- oder Debitkarte. Der Betrag wird reserviert und nach der Rückgabe freigegeben.",
@@ -48,19 +51,24 @@ const conditions = [
     "Rückgabe",
     "Während der Öffnungszeiten an Ihrer Station. Eine andere Station ist nach Absprache möglich.",
   ],
-  ["Kaution", "Je nach Fahrzeugklasse zwischen 300 € und 1.500 €."],
+  ["Kaution", "Die Höhe hängt von der Fahrzeugklasse ab."],
 ];
 
 const faqs = [
   {
+    question: "Ich bin jünger als das Mindestalter. Kann ich trotzdem fahren?",
+    answer:
+      "Als Zusatzfahrer ja, wenn Ihnen höchstens 12 Monate fehlen und Sie mindestens 18 sind. Das kostet 220 € je 5 Miettage. Der Hauptfahrer muss das Mindestalter der Klasse selbst erreichen.",
+  },
+  {
+    question: "Mein Führerschein ist noch zu neu. Was dann?",
+    answer:
+      "Auch hier gilt: Als Zusatzfahrer dürfen Ihnen bis zu 12 Monate Führerscheinbesitz fehlen, für 220 € je 5 Miettage. Fehlen Alter und Führerscheindauer zugleich, fallen beide Aufpreise an.",
+  },
+  {
     question: "Kann ich meine Buchung nachträglich ändern?",
     answer:
       "Ja. Zeitraum, Fahrzeug und Extras können Sie bis 24 Stunden vor der Abholung kostenlos ändern. Rufen Sie uns an oder schreiben Sie uns.",
-  },
-  {
-    question: "Darf noch jemand anderes fahren?",
-    answer:
-      "Ja, mit dem Extra „Zusatzfahrer“. Die zweite Person muss bei der Abholung dabei sein und Führerschein sowie Ausweis vorzeigen.",
   },
   {
     question: "Kann ich mit dem Mietwagen ins Ausland fahren?",
@@ -72,15 +80,11 @@ const faqs = [
     answer:
       "Unsere Notfallnummer ist rund um die Uhr erreichbar. Wir organisieren Pannenhilfe und, wenn nötig, ein Ersatzfahrzeug.",
   },
-  {
-    question: "Bekomme ich genau das gebuchte Modell?",
-    answer:
-      "Sie buchen eine Fahrzeugklasse. In der Regel bekommen Sie das genannte Modell, sonst ein gleichwertiges mit derselben Ausstattung.",
-  },
 ];
 
 const sections = [
   ["#ueber-uns", "Über Herm"],
+  ["#mindestalter", "Mindestalter"],
   ["#voraussetzungen", "Was Sie mitbringen"],
   ["#konditionen", "Konditionen"],
   ["#faq", "Häufige Fragen"],
@@ -148,14 +152,38 @@ export default function InfoPage() {
       <Section id="ueber-uns" title="Über Herm">
         <div className="max-w-2xl space-y-5 text-xl leading-relaxed">
           <p>
-            Herm ist eine Autovermietung mit drei Stationen. Wir vermieten
-            Kleinwagen, Kombis, SUVs und 9-Sitzer, tageweise oder für mehrere
-            Wochen.
+            Herm vermietet BMW und Audi: vom 1er für den Alltag bis zum M5 mit
+            727 PS. Viele unserer Klassen fahren Sie schon mit 18 Jahren.
           </p>
           <p className="text-muted">
             Bei uns steht der Endpreis von Anfang an fest. Jedes Fahrzeug wird
             vor der Übergabe gereinigt und geprüft. Und wenn unterwegs etwas
             ist, erreichen Sie uns am Telefon.
+          </p>
+        </div>
+      </Section>
+
+      <Section id="mindestalter" title="Mindestalter und Führerschein">
+        <ClassTable />
+        <h3 className="mt-12 text-xl font-bold">
+          Jüngere Fahrer gegen Aufpreis
+        </h3>
+        <div className="mt-3 max-w-2xl space-y-4 leading-relaxed text-muted">
+          <p>
+            Ein Zusatzfahrer darf bis zu {waiverMonths} Monate jünger sein als
+            das Mindestalter der Klasse. Das kostet {formatEuro(waiverFee(5))}{" "}
+            je 5 Miettage, bei kürzeren Mieten pauschal{" "}
+            {formatEuro(waiverFee(1))}. Unter {absoluteMinAge} Jahren fährt
+            niemand.
+          </p>
+          <p>
+            Dasselbe gilt für den Führerschein: Bis zu {waiverMonths} Monate
+            dürfen fehlen, ebenfalls für {formatEuro(waiverFee(5))} je 5
+            Miettage. Fehlt beides, fallen beide Aufpreise an.
+          </p>
+          <p className="font-semibold text-ink">
+            Der Hauptfahrer muss Mindestalter und Führerscheindauer der Klasse
+            immer selbst erfüllen.
           </p>
         </div>
       </Section>

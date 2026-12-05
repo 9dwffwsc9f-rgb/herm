@@ -7,20 +7,25 @@ import { ArrowLeft, Check } from "lucide-react";
 import { CarIllustration } from "@/components/car-illustration";
 import { vehicleFacts } from "@/components/vehicle-card";
 import {
+  absoluteMinAge,
   addDays,
+  ageOn,
   createBookingNumber,
   extras,
   formatDate,
   formatEuro,
   getStation,
+  monthsBetween,
   protections,
   rentalDays,
   stations,
   timeSlots,
   toDateInputValue,
+  waiverFee,
+  waiverMonths,
   type Protection,
 } from "@/lib/booking";
-import { fleet, getVehicle } from "@/lib/fleet";
+import { fleet, getVehicle, licenseText, requirementText } from "@/lib/fleet";
 import { BookingSummary, type Quote } from "./booking-summary";
 
 const stepLabels = [
@@ -37,6 +42,7 @@ type Driver = {
   email: string;
   phone: string;
   birthDate: string;
+  licenseDate: string;
   note: string;
 };
 
@@ -46,6 +52,7 @@ const emptyDriver: Driver = {
   email: "",
   phone: "",
   birthDate: "",
+  licenseDate: "",
   note: "",
 };
 
@@ -77,6 +84,8 @@ export function BookingWizard() {
   );
   const [protectionId, setProtectionId] = useState<Protection["id"]>("basis");
   const [extraIds, setExtraIds] = useState<string[]>([]);
+  const [wantsAgeWaiver, setWantsAgeWaiver] = useState(false);
+  const [wantsLicenseWaiver, setWantsLicenseWaiver] = useState(false);
   const [driver, setDriver] = useState<Driver>(emptyDriver);
   const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState("");
@@ -103,10 +112,52 @@ export function BookingWizard() {
     protections.find((item) => item.id === protectionId) ?? protections[0];
   const days = rentalDays(fromDate, fromTime, toDate, toTime);
 
-  const extraTotals = extras
-    .filter((extra) => extraIds.includes(extra.id))
-    .map((extra) => ({ extra, total: extra.pricePerDay * days }));
-  const vehicleTotal = (vehicle?.pricePerDay ?? 0) * days;
+  // Freigaben für jüngere Zusatzfahrer: nur wo die Klasse Spielraum lässt, nie unter 18.
+  const rentalClass = vehicle?.rentalClass;
+  const reducedAge = rentalClass
+    ? Math.max(absoluteMinAge, rentalClass.minAge - waiverMonths / 12)
+    : absoluteMinAge;
+  const reducedLicenseMonths = rentalClass
+    ? Math.max(0, rentalClass.minLicenseMonths - waiverMonths)
+    : 0;
+  const canWaiveAge = !!rentalClass && reducedAge < rentalClass.minAge;
+  const canWaiveLicense = !!rentalClass && rentalClass.minLicenseMonths > 0;
+  const ageWaiver = canWaiveAge && wantsAgeWaiver;
+  const licenseWaiver = canWaiveLicense && wantsLicenseWaiver;
+
+  const dayPrice = rentalClass ? rentalClass.pricePerDay : 0;
+  const extraTotals = [
+    ...extras
+      .filter((extra) => extraIds.includes(extra.id))
+      .map((extra) => ({ extra, total: extra.pricePerDay * days })),
+    ...(ageWaiver
+      ? [
+          {
+            extra: {
+              id: "freigabe-alter",
+              name: `Zusatzfahrer ab ${reducedAge} Jahren`,
+              description: "",
+              pricePerDay: 0,
+            },
+            total: waiverFee(days),
+          },
+        ]
+      : []),
+    ...(licenseWaiver
+      ? [
+          {
+            extra: {
+              id: "freigabe-fuehrerschein",
+              name: "Zusatzfahrer, kürzerer Führerscheinbesitz",
+              description: "",
+              pricePerDay: 0,
+            },
+            total: waiverFee(days),
+          },
+        ]
+      : []),
+  ];
+  const vehicleTotal = dayPrice * days;
   const protectionTotal = protection.pricePerDay * days;
   const quote: Quote = {
     days,
@@ -143,6 +194,20 @@ export function BookingWizard() {
     }
     if (step === 1 && !vehicle)
       return setError("Bitte wählen Sie ein Fahrzeug aus.");
+    if (step === 3 && rentalClass && vehicle) {
+      // Der Hauptfahrer muss die Vorgaben der Klasse am Abholtag selbst erfüllen.
+      if (ageOn(driver.birthDate, fromDate) < rentalClass.minAge)
+        return setError(
+          `Für den ${vehicle.name} müssen Sie bei der Abholung mindestens ${rentalClass.minAge} Jahre alt sein. Bitte wählen Sie ein anderes Fahrzeug.`,
+        );
+      if (
+        monthsBetween(driver.licenseDate, fromDate) <
+        rentalClass.minLicenseMonths
+      )
+        return setError(
+          `Für den ${vehicle.name} brauchen Sie den Führerschein seit mindestens ${rentalClass.minLicenseMonths} Monaten. Bitte wählen Sie ein anderes Fahrzeug.`,
+        );
+    }
     if (step === 4) {
       // Demo: Hier würde die Buchung an den Server gehen und die Zahlung starten.
       setBookingNumber(createBookingNumber());
@@ -386,7 +451,11 @@ export function BookingWizard() {
               </p>
               <ul className="mt-8 border-t border-ink">
                 {[...fleet]
-                  .sort((a, b) => a.pricePerDay - b.pricePerDay)
+                  .sort(
+                    (a, b) =>
+                      a.rentalClass.pricePerDay - b.rentalClass.pricePerDay ||
+                      a.ps - b.ps,
+                  )
                   .map((item) => {
                     const selected = item.id === vehicleId;
                     return (
@@ -401,24 +470,23 @@ export function BookingWizard() {
                           className="w-full max-w-[13rem]"
                         />
                         <div className="min-w-0">
-                          <h2 className="text-lg font-bold">
-                            {item.name}{" "}
-                            <span className="text-sm font-normal text-muted">
-                              oder ähnlich
-                            </span>
-                          </h2>
+                          <h2 className="text-lg font-bold">{item.name}</h2>
                           <p className="mt-1 text-sm text-muted">
-                            {item.category} · {vehicleFacts(item)}
+                            {item.rentalClass.name} · {vehicleFacts(item)}
+                          </p>
+                          <p className="text-sm text-muted">
+                            {requirementText(item.rentalClass)}
                           </p>
                         </div>
                         <div className="flex items-center justify-between gap-5 sm:justify-end">
                           <p className="leading-tight sm:text-right">
                             <span className="figure text-2xl">
-                              {formatEuro(item.pricePerDay)}
+                              {formatEuro(item.rentalClass.pricePerDay)}
                             </span>
                             <span className="text-sm text-muted"> / Tag</span>
                             <span className="block text-sm text-muted">
-                              gesamt {formatEuro(item.pricePerDay * days)}
+                              gesamt{" "}
+                              {formatEuro(item.rentalClass.pricePerDay * days)}
                             </span>
                           </p>
                           <button
@@ -535,6 +603,96 @@ export function BookingWizard() {
                   ))}
                 </ul>
               </fieldset>
+
+              {(canWaiveAge || canWaiveLicense) && rentalClass && (
+                <fieldset className="mt-10">
+                  <legend className="mb-1 text-lg font-bold">
+                    Jüngerer Zusatzfahrer
+                  </legend>
+                  <p className="mb-3 max-w-xl text-sm leading-relaxed text-muted">
+                    Fährt jemand mit, der die Vorgaben dieser Klasse knapp nicht
+                    erfüllt? Je Freigabe {formatEuro(waiverFee(5))} pro 5
+                    Miettage, bei kürzeren Mieten pauschal. Als Hauptfahrer
+                    müssen Sie die Vorgaben selbst erfüllen.
+                  </p>
+                  <ul className="grid gap-3 sm:grid-cols-2">
+                    {canWaiveAge && (
+                      <li>
+                        <label
+                          className={`${optionClass} h-full items-start gap-4`}
+                        >
+                          <input
+                            type="checkbox"
+                            className="peer sr-only"
+                            checked={wantsAgeWaiver}
+                            onChange={(event) =>
+                              setWantsAgeWaiver(event.target.checked)
+                            }
+                          />
+                          <span className={`${markClass} mt-0.5 rounded-[2px]`}>
+                            <Check
+                              aria-hidden
+                              className="size-3.5"
+                              strokeWidth={4}
+                            />
+                          </span>
+                          <span className="flex-1">
+                            <span className="flex items-baseline justify-between gap-3">
+                              <span className="font-bold">
+                                Unter {rentalClass.minAge} Jahren
+                              </span>
+                              <span className="text-sm font-semibold whitespace-nowrap">
+                                + {formatEuro(waiverFee(days))}
+                              </span>
+                            </span>
+                            <span className="mt-1 block text-sm leading-relaxed text-muted">
+                              Zusatzfahrer ab {reducedAge} Jahren statt ab{" "}
+                              {rentalClass.minAge}.
+                            </span>
+                          </span>
+                        </label>
+                      </li>
+                    )}
+                    {canWaiveLicense && (
+                      <li>
+                        <label
+                          className={`${optionClass} h-full items-start gap-4`}
+                        >
+                          <input
+                            type="checkbox"
+                            className="peer sr-only"
+                            checked={wantsLicenseWaiver}
+                            onChange={(event) =>
+                              setWantsLicenseWaiver(event.target.checked)
+                            }
+                          />
+                          <span className={`${markClass} mt-0.5 rounded-[2px]`}>
+                            <Check
+                              aria-hidden
+                              className="size-3.5"
+                              strokeWidth={4}
+                            />
+                          </span>
+                          <span className="flex-1">
+                            <span className="flex items-baseline justify-between gap-3">
+                              <span className="font-bold">
+                                Kürzerer Führerscheinbesitz
+                              </span>
+                              <span className="text-sm font-semibold whitespace-nowrap">
+                                + {formatEuro(waiverFee(days))}
+                              </span>
+                            </span>
+                            <span className="mt-1 block text-sm leading-relaxed text-muted">
+                              Zusatzfahrer: {licenseText(reducedLicenseMonths)}{" "}
+                              statt seit {rentalClass.minLicenseMonths} Monaten.
+                            </span>
+                          </span>
+                        </label>
+                      </li>
+                    )}
+                  </ul>
+                </fieldset>
+              )}
             </section>
           )}
 
@@ -542,8 +700,18 @@ export function BookingWizard() {
           {step === 3 && (
             <section>
               <h1 className="display text-4xl sm:text-6xl">Wer fährt?</h1>
-              <p className="mt-3 text-muted">
-                Bitte die Daten der Person, die das Fahrzeug abholt.
+              <p className="mt-3 max-w-xl text-muted">
+                Bitte die Daten des Hauptfahrers.
+                {vehicle && rentalClass && (
+                  <>
+                    {" "}
+                    Für den {vehicle.name} gilt:{" "}
+                    <span className="font-semibold text-ink">
+                      {requirementText(rentalClass)}
+                    </span>
+                    .
+                  </>
+                )}
               </p>
               <div className="mt-8 grid max-w-2xl gap-5 sm:grid-cols-2">
                 <div>
@@ -615,6 +783,20 @@ export function BookingWizard() {
                     onChange={updateDriver("birthDate")}
                   />
                 </div>
+                <div>
+                  <label htmlFor="licenseDate" className="field-label">
+                    Führerschein seit
+                  </label>
+                  <input
+                    id="licenseDate"
+                    type="date"
+                    className="field"
+                    required
+                    max={today}
+                    value={driver.licenseDate}
+                    onChange={updateDriver("licenseDate")}
+                  />
+                </div>
                 <div className="sm:col-span-2">
                   <label htmlFor="note" className="field-label">
                     Anmerkungen{" "}
@@ -650,7 +832,11 @@ export function BookingWizard() {
                   {
                     step: 1,
                     term: "Fahrzeug",
-                    lines: [vehicle ? `${vehicle.name} oder ähnlich` : "–"],
+                    lines: [
+                      vehicle
+                        ? `${vehicle.name}, ${vehicle.rentalClass.name}`
+                        : "–",
+                    ],
                   },
                   {
                     step: 2,
@@ -664,7 +850,7 @@ export function BookingWizard() {
                   },
                   {
                     step: 3,
-                    term: "Fahrer",
+                    term: "Hauptfahrer",
                     lines: [
                       `${driver.firstName} ${driver.lastName}`,
                       `${driver.email}, ${driver.phone}`,

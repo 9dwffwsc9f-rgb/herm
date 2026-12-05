@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: "%s · Herm Autovermietung",
   },
   description:
-    "Mietwagen, Kombis, SUVs und 9-Sitzer online reservieren. Vollkasko, Freikilometer und Mehrwertsteuer sind im Preis enthalten.",
+    "BMW und Audi mieten, viele Klassen schon ab 18 Jahren: vom BMW 1er bis zum M5. Online reservieren, an der Station abholen.",
 };
 
 export const viewport: Viewport = {
